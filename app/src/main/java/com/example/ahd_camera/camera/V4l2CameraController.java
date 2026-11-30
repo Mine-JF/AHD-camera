@@ -32,6 +32,19 @@ public class V4l2CameraController implements CameraPreviewController {
     // 驱动侧会对状态变化做一次快速复核；应用每 250 ms 取样两次即可在约
     // 0.5 秒内完成稳定的单/双摄切换，而无需等待原先约 3 秒。
     private static final long TOPOLOGY_POLL_MS = 250L;
+    private static final long TOPOLOGY_LOG_INTERVAL_MS = 10_000L;
+    private final Map<String, Long> topologyLogTimes = new java.util.HashMap<>();
+
+    /** Limit repeated diagnostics, not detection or actual connection/error events. */
+    private void logTopologyPeriodic(int priority, String key, String message) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        synchronized (topologyLogTimes) {
+            Long previous = topologyLogTimes.get(key);
+            if (previous != null && now - previous < TOPOLOGY_LOG_INTERVAL_MS) return;
+            topologyLogTimes.put(key, now);
+        }
+        Log.println(priority, TAG, message);
+    }
     private static final int TOPOLOGY_STABLE_POLLS_REQUIRED = 2;
     private static final long UNAVAILABLE_NODE_RETRY_MS = 5_000L;
     private static final String SYSFS_VIDEO4LINUX_DIR = "/sys/class/video4linux";
@@ -160,7 +173,7 @@ public class V4l2CameraController implements CameraPreviewController {
             List<String> selected = selectCameraNodes();
             int count = Math.min(selected.size(), 2);
             String[] result = selected.subList(0, count).toArray(new String[0]);
-            Log.d(TAG, "getSelectedCameraIds: selected=" + Arrays.toString(result)
+            logTopologyPeriodic(Log.DEBUG, "query_1", "getSelectedCameraIds: selected=" + Arrays.toString(result)
                     + ", candidates=" + selected);
             return result;
         }
@@ -182,20 +195,20 @@ public class V4l2CameraController implements CameraPreviewController {
             if (info == null) {
                 continue;
             }
-            Log.d(TAG, "selectCameraNodes inspect: " + info);
+            logTopologyPeriodic(Log.DEBUG, "query_2", "selectCameraNodes inspect: " + info);
             if (isTemporarilyUnavailable(info.devPath)) {
-                Log.d(TAG, "selectCameraNodes skip temporarily unavailable node: " + info.devPath);
+                logTopologyPeriodic(Log.DEBUG, "query_3", "selectCameraNodes skip temporarily unavailable node: " + info.devPath);
                 continue;
             }
             if (!looksLikeCaptureNode(info.displayName)) {
-                Log.d(TAG, "selectCameraNodes skip non-preview node: " + info.devPath
+                logTopologyPeriodic(Log.DEBUG, "query_4", "selectCameraNodes skip non-preview node: " + info.devPath
                         + ", name=" + info.displayName);
                 continue;
             }
             // 本机只使用板载 AHD 链路。USB 摄像头、采集卡等 video 节点不参与
             // 拓扑判断，因此 USB 设备插拔不会导致正在显示的 AHD 画面重建。
             if (info.isUsb) {
-                Log.d(TAG, "selectCameraNodes ignore usb video node: " + info.devPath
+                logTopologyPeriodic(Log.DEBUG, "query_5", "selectCameraNodes ignore usb video node: " + info.devPath
                         + ", name=" + info.displayName);
                 continue;
             }
@@ -226,7 +239,7 @@ public class V4l2CameraController implements CameraPreviewController {
         }
 
         if (!selected.isEmpty()) {
-            Log.i(TAG, "selectCameraNodes choose=" + selected
+            logTopologyPeriodic(Log.INFO, "query_6", "selectCameraNodes choose=" + selected
                     + ", platformCandidates=" + platformCandidates);
             return selected;
         }
@@ -253,7 +266,7 @@ public class V4l2CameraController implements CameraPreviewController {
         }
         matches.sort(videoNodeOrder(preferMainPath));
         VideoNodeInfo chosen = matches.get(0);
-        Log.i(TAG, "choosePlatformNode: keyword=" + platformKeyword
+        logTopologyPeriodic(Log.INFO, "query_7", "choosePlatformNode: keyword=" + platformKeyword
                 + ", preferMainPath=" + preferMainPath
                 + ", chosen=" + chosen
                 + ", matches=" + matches);
@@ -278,7 +291,7 @@ public class V4l2CameraController implements CameraPreviewController {
             return;
         }
         selected.add(node.devPath);
-        Log.i(TAG, "appendDistinctNode: role=" + role + ", node=" + node);
+        logTopologyPeriodic(Log.INFO, "query_8", "appendDistinctNode: role=" + role + ", node=" + node);
     }
 
     private void appendIfAhdInputPresent(
@@ -297,7 +310,7 @@ public class V4l2CameraController implements CameraPreviewController {
         }
         int presence = V4l2CameraNative.getAhdInputPresence(subDevicePath);
         if (presence == 0) {
-            Log.i(TAG, "appendIfAhdInputPresent: no AHD signal, role=" + role
+            logTopologyPeriodic(Log.INFO, "query_9", "appendIfAhdInputPresent: no AHD signal, role=" + role
                     + ", subdev=" + subDevicePath + ", node=" + node.devPath);
             return;
         }
@@ -312,7 +325,7 @@ public class V4l2CameraController implements CameraPreviewController {
             Log.w(TAG, "appendIfAhdInputPresent: status unavailable, keep active node, role="
                     + role + ", subdev=" + subDevicePath);
         } else {
-            Log.d(TAG, "appendIfAhdInputPresent: AHD signal present, role=" + role
+            logTopologyPeriodic(Log.DEBUG, "query_10", "appendIfAhdInputPresent: AHD signal present, role=" + role
                     + ", subdev=" + subDevicePath);
         }
         appendDistinctNode(selected, node, role);
@@ -686,7 +699,7 @@ public class V4l2CameraController implements CameraPreviewController {
         }
 
         String[] topology = getSelectedCameraIds();
-        Log.d(TAG, "pollTopology: last=" + Arrays.toString(lastTopology)
+        logTopologyPeriodic(Log.DEBUG, "poll_summary", "pollTopology: last=" + Arrays.toString(lastTopology)
                 + ", current=" + Arrays.toString(topology));
         notifyStoppedPreviewIfNeeded(leftSlot);
         notifyStoppedPreviewIfNeeded(rightSlot);

@@ -1,0 +1,10 @@
+<resources>
+<string name="storage_panel_title">Storage Settings</string>
+<string name="storage_disk_status">Disk status</string>
+<string name="storage_free_capacity">Remaining capacity</string>
+<string name="storage_total_capacity">Total capacity</string>
+<string name="storage_select_disk">Select disk ▾</string>
+<string name="storage_format_disk">Format disk</string>
+<string name="storage_disk_ready">%1$s: Ready</string>
+<string name="storage_disk_unavailable">Not mounted</string>
+</resources>

@@ -27,6 +27,18 @@ import java.util.TimeZone;
 public final class CameraHudController {
 
     private static final String TAG = "CameraHudController";
+    private static final long STATUS_LOG_INTERVAL_MS = 10_000L;
+    private final java.util.Map<String, Long> statusLogTimes = new java.util.HashMap<>();
+
+    private void logStatusPeriodic(String key, String message) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        synchronized (statusLogTimes) {
+            Long previous = statusLogTimes.get(key);
+            if (previous != null && now - previous < STATUS_LOG_INTERVAL_MS) return;
+            statusLogTimes.put(key, now);
+        }
+        Log.d(TAG, message);
+    }
 
     private final AppCompatActivity activity;
     private final MicrophoneController microphoneController;
@@ -70,13 +82,17 @@ public final class CameraHudController {
     // 接收页面层传入的实时测距值，实际刷新由 refresh() 统一执行。
     public void setDistanceMeters(float distanceMeters) {
         this.distanceMeters = distanceMeters;
-        Log.d(TAG, "setDistanceMeters: distanceMeters=" + distanceMeters);
+        logStatusPeriodic("setDistanceMeters:", "setDistanceMeters: distanceMeters=" + distanceMeters);
     }
 
     // 统一刷新顶部 OSD，便于在时间、距离、网络、存储或麦克风状态变化时复用。
     public void refresh() {
-        Log.d(TAG, "refresh: distanceMeters=" + distanceMeters);
+        logStatusPeriodic("refresh:", "refresh: distanceMeters=" + distanceMeters);
         if (dateTimeView != null) {
+            String pattern = activity.getSharedPreferences("time_settings", 0)
+                    .getString("date_pattern", "yyyy/MM/dd");
+            dateFormat.applyPattern(pattern + " HH:mm");
+            dateFormat.setTimeZone(TimeZone.getDefault());
             String dateTime = dateFormat.format(new Date());
             dateTimeView.setText(activity.getString(R.string.camera_hud_datetime_format, dateTime));
         }
@@ -84,7 +100,7 @@ public final class CameraHudController {
         if (distanceView != null) {
             boolean useFeet = DistanceUnitPreference.usesFeet(activity);
             float displayedDistance = useFeet ? distanceMeters * 3.28084f : distanceMeters;
-            Log.d(TAG, "distance display: unit=" + (useFeet ? "FT" : "M")
+            logStatusPeriodic("distance display:", "distance display: unit=" + (useFeet ? "FT" : "M")
                     + ", meters=" + distanceMeters + ", displayed=" + displayedDistance);
             distanceView.setText(activity.getString(useFeet
                     ? R.string.camera_hud_distance_feet_format
@@ -120,7 +136,7 @@ public final class CameraHudController {
         if (batteryStatusView != null) {
             batteryStatusView.setText(readBatteryLabel());
         }
-        Log.d(TAG, "refresh finished: micEnabled=" + micEnabled
+        logStatusPeriodic("refresh finished:", "refresh finished: micEnabled=" + micEnabled
                 + ", wifiConnected=" + wifiConnected
                 + ", wifiIconRes=" + wifiIconRes
                 + ", hasStorage=" + hasStorage);
@@ -157,7 +173,7 @@ public final class CameraHudController {
             return R.drawable.ic_hud_wifi_1;
         }
         int level = WifiManager.calculateSignalLevel(wifiInfo.getRssi(), 5);
-        Log.d(TAG, "resolveWifiIconRes: rssi=" + wifiInfo.getRssi() + ", level=" + level);
+        logStatusPeriodic("resolveWifiIconRes:", "resolveWifiIconRes: rssi=" + wifiInfo.getRssi() + ", level=" + level);
         switch (level) {
             case 4:
                 return R.drawable.ic_hud_wifi_4;
@@ -185,14 +201,14 @@ public final class CameraHudController {
             return "--%";
         }
         int percent = Math.round(level * 100f / scale);
-        Log.d(TAG, "readBatteryLabel: percent=" + percent);
+        logStatusPeriodic("readBatteryLabel:", "readBatteryLabel: percent=" + percent);
         return percent + "%";
     }
 
     // 判断是否存在可移除存储卡或 U 盘，用于控制 SD 图标右上角红色 X。
     private boolean hasRemovableStorageMounted() {
         boolean hasStorage = StorageUtils.hasMountedRemovableStorage(activity);
-        Log.d(TAG, "hasRemovableStorageMounted: hasStorage=" + hasStorage);
+        logStatusPeriodic("hasRemovableStorageMounted:", "hasRemovableStorageMounted: hasStorage=" + hasStorage);
         return hasStorage;
     }
 }

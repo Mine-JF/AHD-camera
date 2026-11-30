@@ -1,73 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_settings_card"
-        android:orientation="vertical"
-        android:padding="22dp">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:orientation="horizontal">
-
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical">
-                <Button android:id="@+id/btn_year_plus" style="@style/SettingsOptionButton.Small" android:text="+" />
-                <TextView android:id="@+id/tv_year_value" android:layout_width="120dp" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="10dp" android:layout_marginBottom="10dp" android:text="2026" android:textColor="@color/settings_text_primary" android:textSize="28sp" android:textStyle="bold" />
-                <Button android:id="@+id/btn_year_minus" style="@style/SettingsOptionButton.Small" android:text="-" />
-            </LinearLayout>
-
-            <TextView android:layout_width="32dp" android:layout_height="wrap_content" android:gravity="center" android:text="-" android:textColor="@color/settings_text_secondary" android:textSize="28sp" />
-
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical">
-                <Button android:id="@+id/btn_month_plus" style="@style/SettingsOptionButton.Small" android:text="+" />
-                <TextView android:id="@+id/tv_month_value" android:layout_width="120dp" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="10dp" android:layout_marginBottom="10dp" android:text="06" android:textColor="@color/settings_text_primary" android:textSize="28sp" android:textStyle="bold" />
-                <Button android:id="@+id/btn_month_minus" style="@style/SettingsOptionButton.Small" android:text="-" />
-            </LinearLayout>
-
-            <TextView android:layout_width="32dp" android:layout_height="wrap_content" android:gravity="center" android:text="-" android:textColor="@color/settings_text_secondary" android:textSize="28sp" />
-
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical">
-                <Button android:id="@+id/btn_day_plus" style="@style/SettingsOptionButton.Small" android:text="+" />
-                <TextView android:id="@+id/tv_day_value" android:layout_width="120dp" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="10dp" android:layout_marginBottom="10dp" android:text="16" android:textColor="@color/settings_text_primary" android:textSize="28sp" android:textStyle="bold" />
-                <Button android:id="@+id/btn_day_minus" style="@style/SettingsOptionButton.Small" android:text="-" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
-            android:gravity="center"
-            android:orientation="horizontal">
-
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical">
-                <Button android:id="@+id/btn_hour_plus" style="@style/SettingsOptionButton.Small" android:text="+" />
-                <TextView android:id="@+id/tv_hour_value" android:layout_width="120dp" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="10dp" android:layout_marginBottom="10dp" android:text="20" android:textColor="@color/settings_text_primary" android:textSize="28sp" android:textStyle="bold" />
-                <Button android:id="@+id/btn_hour_minus" style="@style/SettingsOptionButton.Small" android:text="-" />
-            </LinearLayout>
-
-            <TextView android:layout_width="32dp" android:layout_height="wrap_content" android:gravity="center" android:text=":" android:textColor="@color/settings_text_secondary" android:textSize="28sp" />
-
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical">
-                <Button android:id="@+id/btn_minute_plus" style="@style/SettingsOptionButton.Small" android:text="+" />
-                <TextView android:id="@+id/tv_minute_value" android:layout_width="120dp" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="10dp" android:layout_marginBottom="10dp" android:text="34" android:textColor="@color/settings_text_primary" android:textSize="28sp" android:textStyle="bold" />
-                <Button android:id="@+id/btn_minute_minus" style="@style/SettingsOptionButton.Small" android:text="-" />
-            </LinearLayout>
-
-            <TextView android:layout_width="32dp" android:layout_height="wrap_content" android:gravity="center" android:text=":" android:textColor="@color/settings_text_secondary" android:textSize="28sp" />
-
-            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:orientation="vertical">
-                <Button android:id="@+id/btn_second_plus" style="@style/SettingsOptionButton.Small" android:text="+" />
-                <TextView android:id="@+id/tv_second_value" android:layout_width="120dp" android:layout_height="wrap_content" android:gravity="center" android:layout_marginTop="10dp" android:layout_marginBottom="10dp" android:text="13" android:textColor="@color/settings_text_primary" android:textSize="28sp" android:textStyle="bold" />
-                <Button android:id="@+id/btn_second_minus" style="@style/SettingsOptionButton.Small" android:text="-" />
-            </LinearLayout>
-        </LinearLayout>
-    </LinearLayout>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:background="@drawable/bg_language_panel" android:padding="24dp" android:orientation="vertical">
+<TextView android:layout_width="match_parent" android:layout_height="44dp" android:text="@string/settings_menu_time" android:textColor="#FFE194" android:textSize="24sp"/>
+<Button android:id="@+id/time_auto_network" style="@style/LanguageListRow" android:layout_height="44dp" android:layout_weight="0" android:drawableEnd="@null" android:gravity="center" android:text="@string/time_auto_on"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center_vertical"><TextView android:layout_width="88dp" android:layout_height="wrap_content" android:text="@string/time_date_label" android:textColor="#FFE194" android:textSize="22sp"/><Button android:id="@+id/time_year" style="@style/LanguageListRow" android:layout_width="0dp" android:layout_height="48dp" android:layout_margin="4dp" android:gravity="center" android:drawableEnd="@null"/><Button android:id="@+id/time_month" style="@style/LanguageListRow" android:layout_width="0dp" android:layout_height="48dp" android:layout_margin="4dp" android:gravity="center" android:drawableEnd="@null"/><Button android:id="@+id/time_day" style="@style/LanguageListRow" android:layout_width="0dp" android:layout_height="48dp" android:layout_margin="4dp" android:gravity="center" android:drawableEnd="@null"/></LinearLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="56dp" android:gravity="center_vertical"><TextView android:layout_width="88dp" android:layout_height="wrap_content" android:text="@string/time_clock_label" android:textColor="#FFE194" android:textSize="22sp"/><Button android:id="@+id/time_hour" style="@style/LanguageListRow" android:layout_width="0dp" android:layout_height="48dp" android:layout_margin="4dp" android:gravity="center" android:drawableEnd="@null"/><Button android:id="@+id/time_minute" style="@style/LanguageListRow" android:layout_width="0dp" android:layout_height="48dp" android:layout_margin="4dp" android:gravity="center" android:drawableEnd="@null"/><Button android:id="@+id/time_second" style="@style/LanguageListRow" android:layout_width="0dp" android:layout_height="48dp" android:layout_margin="4dp" android:gravity="center" android:drawableEnd="@null"/></LinearLayout>
+<Button android:id="@+id/time_date_format" style="@style/LanguageListRow" android:layout_height="48dp" android:layout_weight="0" android:layout_marginStart="92dp" android:drawableEnd="@null" android:gravity="center"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/time_edit_hint" android:textColor="#BCEBFF" android:textSize="13sp"/>
+<Button android:id="@+id/time_save" style="@style/LanguageListRow" android:layout_height="48dp" android:layout_weight="0" android:layout_marginTop="12dp" android:drawableEnd="@null" android:gravity="center" android:text="@string/time_save_label"/>
 </LinearLayout>
+</FrameLayout>

@@ -1,0 +1,7 @@
+<resources>
+<string name="count_panel_title">Distance Counter Settings</string>
+<string name="count_metric_label">Metric (metres)</string>
+<string name="count_imperial_label">Imperial (feet)</string>
+<string name="count_unit_hint">Select a unit, then save. Existing measurements are preserved.</string>
+<string name="count_saved">Distance unit saved</string>
+</resources>

@@ -1,0 +1,12 @@
+<resources>
+<string name="time_auto_on">网络自动校时：开启</string>
+<string name="time_auto_off">网络自动校时：关闭</string>
+<string name="time_auto_saved">已开启自动校时，联网后由系统校准时间</string>
+<string name="time_date_label">日期</string>
+<string name="time_clock_label">时间</string>
+<string name="time_save_label">保存</string>
+<string name="time_edit_hint">方向键移动焦点；OK/点击进入或退出编辑，编辑时上下调整数值</string>
+<string name="time_saved">时间已保存，已关闭网络自动校时</string>
+<string name="time_save_failed">保存时间失败，请检查系统权限</string>
+<string-array name="time_date_formats"><item>年/月/日</item><item>月/日/年</item><item>日/月/年</item></string-array>
+</resources>

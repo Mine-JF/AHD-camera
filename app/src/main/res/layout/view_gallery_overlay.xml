@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_language_panel" android:padding="16dp" android:orientation="vertical" android:clickable="true" android:elevation="20dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="44dp" android:gravity="center_vertical">
+<TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/gallery_overlay_title" android:textColor="#FFE194" android:textSize="24sp"/>
+<Button android:id="@+id/gallery_overlay_close" android:layout_width="80dp" android:layout_height="match_parent" android:text="@string/login_exit" android:textColor="#FFFFFF" android:background="@drawable/bg_language_row" android:focusableInTouchMode="true"/>
+</LinearLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+<FrameLayout android:id="@+id/gallery_overlay_browser" android:layout_width="match_parent" android:layout_height="match_parent">
+<androidx.recyclerview.widget.RecyclerView android:id="@+id/gallery_recycler_view" android:layout_width="match_parent" android:layout_height="match_parent"/>
+<TextView android:id="@+id/gallery_empty_text" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="@string/gallery_empty" android:textColor="#FFFFFF" android:textSize="24sp"/>
+</FrameLayout>
+<FrameLayout android:id="@+id/gallery_overlay_media" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#000000" android:visibility="gone">
+<ImageView android:id="@+id/gallery_overlay_image" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/gallery_overlay_title"/>
+<VideoView android:id="@+id/gallery_overlay_video" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_gravity="center" android:visibility="gone"/>
+</FrameLayout>
+</FrameLayout>
+</LinearLayout>

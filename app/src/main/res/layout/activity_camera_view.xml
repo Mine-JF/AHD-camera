@@ -236,4 +236,7 @@
             android:visibility="gone" />
     </FrameLayout>
 
+    <include android:id="@+id/camera_gallery_overlay" layout="@layout/view_gallery_overlay"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        android:layout_gravity="center" android:visibility="gone" />
 </FrameLayout>

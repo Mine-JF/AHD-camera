@@ -1,0 +1,9 @@
+<resources>
+<string name="login_title">登录设置</string><string name="login_enable">启用</string>
+<string name="login_password">密码</string><string name="login_confirm">验证</string>
+<string name="login_on">开启</string><string name="login_off">关闭</string>
+<string name="login_exit">退出</string><string name="login_save">保存</string>
+<string name="login_invalid">请输入两次一致的密码（4～32位）。</string>
+<string name="login_saved">设置已保存，登录验证后续接入。</string>
+<string name="firmware_build_date">固件编译日期：</string><string name="firmware_version">固件版本：</string>
+</resources>

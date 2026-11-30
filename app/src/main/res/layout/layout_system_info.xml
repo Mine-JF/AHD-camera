@@ -1,36 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_settings_card"
-        android:orientation="vertical">
-
-        <TextView
-            android:id="@+id/tv_sdk_info"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="18dp"
-            android:text="@string/settings_sdk_version"
-            android:textColor="@color/settings_text_primary"
-            android:textSize="18sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:background="@color/settings_border" />
-
-        <TextView
-            android:id="@+id/tv_screen_info"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:padding="18dp"
-            android:text="@string/settings_screen_info"
-            android:textColor="@color/settings_text_primary"
-            android:textSize="18sp" />
-    </LinearLayout>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:focusableInTouchMode="true">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:background="@drawable/bg_language_panel" android:padding="28dp" android:orientation="vertical">
+<TextView android:layout_width="match_parent" android:layout_height="60dp" android:text="@string/settings_menu_system_info" android:textColor="#FFE194" android:textSize="24sp"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:gravity="center_vertical"><TextView android:layout_width="160dp" android:layout_height="wrap_content" android:text="@string/firmware_build_date" android:textColor="#FFFFFF" android:textSize="21sp"/><TextView android:id="@+id/tv_sdk_info" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#DCFF58" android:textSize="21sp" android:textIsSelectable="false"/></LinearLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:gravity="center_vertical"><TextView android:layout_width="160dp" android:layout_height="wrap_content" android:text="@string/firmware_version" android:textColor="#FFFFFF" android:textSize="21sp"/><TextView android:id="@+id/tv_screen_info" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:textColor="#DCFF58" android:textSize="21sp" android:textIsSelectable="false"/></LinearLayout>
 </LinearLayout>
+</FrameLayout>

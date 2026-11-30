@@ -1,0 +1,12 @@
+<resources>
+<string name="time_auto_on">Network time: On</string>
+<string name="time_auto_off">Network time: Off</string>
+<string name="time_auto_saved">Automatic time enabled; synchronization requires a network time source</string>
+<string name="time_date_label">Date</string>
+<string name="time_clock_label">Time</string>
+<string name="time_save_label">Save</string>
+<string name="time_edit_hint">Arrows: move focus · OK/click: enter/exit editing · While editing: Up/Down adjusts</string>
+<string name="time_saved">Time saved; automatic network time disabled</string>
+<string name="time_save_failed">Time save failed. Check system permissions.</string>
+<string-array name="time_date_formats"><item>Year/Month/Day</item><item>Month/Day/Year</item><item>Day/Month/Year</item></string-array>
+</resources>

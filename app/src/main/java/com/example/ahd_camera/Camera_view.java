@@ -85,6 +85,13 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
     private MotorController motorController;
     private RemoteMotorSafetyController remoteMotorSafety;
     private volatile boolean remoteMenuOpen;
+    private volatile boolean galleryOpen;
+    private com.example.ahd_camera.media.GalleryOverlayController galleryOverlay;
+    private final com.example.ahd_camera.input.OkHomeKeyHandler galleryOkHandler =
+            new com.example.ahd_camera.input.OkHomeKeyHandler(
+                    () -> { if (galleryOverlay != null) galleryOverlay.handleCommand("OK"); },
+                    () -> { if (galleryOverlay != null) galleryOverlay.handleCommand("HOME"); });
+    private String lastUiLocales = "";
     private SettingsOverlayController settingsOverlay;
     private boolean restoreSettingsOverlay;
     private volatile boolean remoteMotorEnabled;
@@ -182,8 +189,18 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
         Utils.prepareFullscreenWindow(getWindow());
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_camera_view);
+        lastUiLocales = getResources().getConfiguration().getLocales().toLanguageTags();
         View overlayView = findViewById(R.id.camera_settings_overlay);
         settingsOverlay = new SettingsOverlayController(this, overlayView);
+        View galleryView = findViewById(R.id.camera_gallery_overlay);
+        galleryOverlay = new com.example.ahd_camera.media.GalleryOverlayController(this,
+                galleryView, () -> {
+                    galleryOpen = false;
+                    galleryOkHandler.cancel();
+                    ((BoardRemoteApplication) getApplication())
+                            .setCameraSettingsOverlayVisible(this, remoteMenuOpen);
+                    focusHardwareKeyboardEditor();
+                });
         restoreSettingsOverlay = savedInstanceState != null
                 && savedInstanceState.getBoolean("settings_overlay_open", false);
         View root = findViewById(R.id.main);
@@ -193,6 +210,10 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
             params.height = Math.round(root.getHeight() * 0.76f);
             params.gravity = Gravity.CENTER;
             overlayView.setLayoutParams(params);
+            FrameLayout.LayoutParams galleryParams = new FrameLayout.LayoutParams(
+                    Math.round(root.getWidth() * 0.78f), Math.round(root.getHeight() * 0.80f),
+                    Gravity.CENTER);
+            galleryView.setLayoutParams(galleryParams);
         });
         nativeBackendAvailable = V4l2CameraNative.isAvailable();
         nativeBackendSummary = V4l2CameraNative.getAvailabilitySummary();
@@ -280,6 +301,7 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
     // 页面离开前台时释放摄像头，避免资源占用和重复打开。
     @Override
     protected void onPause() {
+        if (galleryOverlay != null) galleryOverlay.hide();
         android.util.Log.d(TAG, "onPause: release camera resources");
         remoteMotorEnabled = false;
         cameraFlowGeneration++;
@@ -310,6 +332,7 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
 
     @Override
     protected void onDestroy() {
+        if (galleryOverlay != null) galleryOverlay.release();
         settingsOverlay.hide();
         remoteMotorSafety.shutdown();
         super.onDestroy();
@@ -322,6 +345,10 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
     }
 
     public void handleRemoteCommand(String command) {
+        if (galleryOpen && !"MIC".equals(command) && !"STOP_ALL".equals(command)) {
+            galleryOverlay.handleCommand(command);
+            return;
+        }
         if (!command.endsWith("_KEEPALIVE")) {
             android.util.Log.i(TAG, "handleRemoteCommand: " + command);
         }
@@ -399,7 +426,7 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
 
     /** Direction-only path safe to call from the LAN socket thread. */
     public boolean handleRemoteDirectionCommand(String command) {
-        if (remoteMenuOpen || !remoteMotorEnabled) return false;
+        if (remoteMenuOpen || galleryOpen || !remoteMotorEnabled) return false;
         switch (command) {
             case "UP_DOWN": remoteMotorSafety.start(MotorController.COMMAND_UP); return true;
             case "UP_KEEPALIVE": remoteMotorSafety.keepAlive(MotorController.COMMAND_UP); return true;
@@ -436,6 +463,17 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
     @Override
     public void onConfigurationChanged(Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
+        // AppCompat updates localized Resources in place. Reinflate menu content only,
+        // never the camera view tree, to avoid destroying active preview surfaces.
+        String updatedLocales = newConfig.getLocales().toLanguageTags();
+        if (!updatedLocales.equals(lastUiLocales)) {
+        lastUiLocales = updatedLocales;
+        mainHandler.post(() -> {
+            if (isDestroyed()) return;
+            settingsOverlay.refreshLanguage();
+            hudController.refresh();
+        });
+        }
         android.util.Log.i(TAG, "onConfigurationChanged: keyboard=" + newConfig.keyboard
                 + ", keyboardHidden=" + newConfig.keyboardHidden
                 + ", hardKeyboardHidden=" + newConfig.hardKeyboardHidden
@@ -604,6 +642,26 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
                 return true;
             }
         }
+        if (galleryOpen) {
+            if (galleryOkHandler.handle(event)) return true;
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                String galleryCommand = null;
+                switch (event.getKeyCode()) {
+                    case KeyEvent.KEYCODE_BUTTON_10: galleryCommand = "UP_DOWN"; break;
+                    case KeyEvent.KEYCODE_BUTTON_11: galleryCommand = "DOWN_DOWN"; break;
+                    case KeyEvent.KEYCODE_BUTTON_12: galleryCommand = "LEFT_DOWN"; break;
+                    case KeyEvent.KEYCODE_BUTTON_13: galleryCommand = "RIGHT_DOWN"; break;
+                    case KeyEvent.KEYCODE_BUTTON_2: galleryCommand = "OK"; break;
+                    case KeyEvent.KEYCODE_BUTTON_1:
+                    case KeyEvent.KEYCODE_BUTTON_3: galleryCommand = "HOME"; break;
+                    case KeyEvent.KEYCODE_BUTTON_Z:
+                    case KeyEvent.KEYCODE_ESCAPE: galleryCommand = "BACK"; break;
+                    default: break;
+                }
+                if (galleryCommand != null) galleryOverlay.handleCommand(galleryCommand);
+            }
+            return true;
+        }
         // MENU 的 DOWN/UP 都由页面消费，不能把 UP 交给当前焦点当作确认键。
         if (event.getKeyCode() == KeyEvent.KEYCODE_BUTTON_3) {
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
@@ -692,7 +750,21 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
                 case KeyEvent.KEYCODE_BUTTON_1:
                     android.util.Log.d(TAG, "dispatchKeyEvent: open gallery");
                     if (StorageUtils.hasMountedRemovableStorage(this)) {
-                        startActivity(new Intent(this, GalleryActivity.class));
+                        stopContinuousFocusAdjustment();
+                        remoteMotorSafety.stopAllAndClose();
+                        galleryOpen = true;
+                        galleryOverlay.show();
+                        ((BoardRemoteApplication) getApplication())
+                                .setCameraSettingsOverlayVisible(this, true);
+                    } else {
+                        showStatus(getString(R.string.storage_insert_usb));
+                    }
+                    return true;
+                case KeyEvent.KEYCODE_BUTTON_2:
+                    android.util.Log.d(TAG, "dispatchKeyEvent: open video playback");
+                    if (StorageUtils.hasMountedRemovableStorage(this)) {
+                        startActivity(new Intent(this, GalleryActivity.class)
+                                .putExtra(GalleryActivity.EXTRA_VIDEO_PLAYBACK, true));
                     } else {
                         showStatus(getString(R.string.storage_insert_usb));
                     }
@@ -1023,6 +1095,10 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
         return lightEnabled;
     }
 
+    public boolean hasCameraOverlay() {
+        return remoteMenuOpen || galleryOpen;
+    }
+
     public boolean isRemoteMicrophoneEnabled() {
         return microphoneController != null && microphoneController.isEnabled();
     }
@@ -1111,6 +1187,9 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
     }
 
     private void focusHardwareKeyboardEditor() {
+        // Dropdowns/dialogs return window focus while the settings panel is still open.
+        // Do not steal navigation focus from that panel.
+        if (remoteMenuOpen || galleryOpen) return;
         if (hardwareKeyboardEditor != null) {
             updateHardwareKeyboardEditorBounds();
             hardwareKeyboardEditor.requestFocus();

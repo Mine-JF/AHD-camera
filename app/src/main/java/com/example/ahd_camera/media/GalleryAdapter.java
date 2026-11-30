@@ -52,10 +52,17 @@ final class GalleryAdapter extends RecyclerView.Adapter<GalleryAdapter.GalleryVi
     private final List<GalleryItem> items = new ArrayList<>();
     private RecyclerView attachedRecyclerView;
     private int selectedPosition = RecyclerView.NO_POSITION;
+    private final boolean listMode;
 
     GalleryAdapter(ContentResolver contentResolver, OnItemClickListener onItemClickListener) {
+        this(contentResolver, onItemClickListener, false);
+    }
+
+    GalleryAdapter(ContentResolver contentResolver, OnItemClickListener onItemClickListener,
+            boolean listMode) {
         this.contentResolver = contentResolver;
         this.onItemClickListener = onItemClickListener;
+        this.listMode = listMode;
     }
 
     void submitItems(List<GalleryItem> galleryItems) {
@@ -100,7 +107,7 @@ final class GalleryAdapter extends RecyclerView.Adapter<GalleryAdapter.GalleryVi
     @Override
     public GalleryViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
-                .inflate(R.layout.item_gallery_media, parent, false);
+                .inflate(listMode ? R.layout.item_video_playback : R.layout.item_gallery_media, parent, false);
         return new GalleryViewHolder(view);
     }
 
@@ -110,10 +117,13 @@ final class GalleryAdapter extends RecyclerView.Adapter<GalleryAdapter.GalleryVi
         boolean selected = position == selectedPosition;
         holder.titleView.setText(item.displayName);
         holder.subtitleView.setText(item.subtitle);
-        holder.typeView.setText(item.isVideo() ? "VIDEO" : "IMAGE");
-        holder.typeView.setBackgroundColor(item.isVideo() ? 0xAA1F5FBF : 0xAA1E7A46);
+        holder.typeView.setText(listMode ? String.format(java.util.Locale.US, "%02d", position + 1)
+                : item.isVideo() ? "VIDEO" : "IMAGE");
+        holder.typeView.setBackgroundColor(listMode ? Color.TRANSPARENT
+                : item.isVideo() ? 0xAA1F5FBF : 0xAA1E7A46);
         holder.bindSelectionState(selected);
 
+        if (!listMode) {
         String thumbnailKey = item.uri.toString();
         holder.thumbnailView.setTag(thumbnailKey);
         Bitmap bitmap = thumbnailCache.get(thumbnailKey);
@@ -124,6 +134,7 @@ final class GalleryAdapter extends RecyclerView.Adapter<GalleryAdapter.GalleryVi
             holder.thumbnailView.setImageDrawable(null);
             holder.thumbnailView.setBackgroundColor(item.isVideo() ? 0xFF10325C : 0xFF1E3A24);
             loadThumbnailAsync(item, holder.thumbnailView, thumbnailKey);
+        }
         }
 
         holder.itemView.setOnFocusChangeListener((v, hasFocus) -> {

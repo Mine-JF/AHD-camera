@@ -1,0 +1,10 @@
+<resources>
+<string name="storage_panel_title">存储设置</string>
+<string name="storage_disk_status">磁盘状态</string>
+<string name="storage_free_capacity">剩余容量</string>
+<string name="storage_total_capacity">总容量</string>
+<string name="storage_select_disk">选择磁盘 ▾</string>
+<string name="storage_format_disk">格式化磁盘</string>
+<string name="storage_disk_ready">%1$s：正常</string>
+<string name="storage_disk_unavailable">未挂载</string>
+</resources>

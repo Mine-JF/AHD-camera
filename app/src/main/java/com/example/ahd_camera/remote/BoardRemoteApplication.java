@@ -31,6 +31,7 @@ public final class BoardRemoteApplication extends Application
     public void onCreate() {
         super.onCreate();
         if (!"board".equals(BuildConfig.FLAVOR)) return;
+        com.example.Settings.TimeSettingsController.initializeAutoTimeDefault(this);
         registerActivityLifecycleCallbacks(this);
         remoteServer = new BoardRemoteServer(new Handler(Looper.getMainLooper()),
                 this::dispatchRemoteCommand, this::controlState);
@@ -55,6 +56,8 @@ public final class BoardRemoteApplication extends Application
         }
         if (activity instanceof Camera_view) {
             ((Camera_view) activity).handleRemoteCommand(command);
+        } else if (activity instanceof com.example.ahd_camera.media.GalleryActivity) {
+            ((com.example.ahd_camera.media.GalleryActivity) activity).handleRemoteCommand(command);
         } else if (activity instanceof Settings) {
             if ("MENU".equals(command)) {
                 activity.finish();
@@ -121,8 +124,12 @@ public final class BoardRemoteApplication extends Application
         if (activity instanceof Camera_view) {
             lastCameraActivity = (Camera_view) activity;
             remoteServer.setPreviewRotation(((Camera_view) activity).getPreviewRotationDegrees());
-            remoteServer.setPreviewViews(activity.findViewById(R.id.camera_container),
-                    activity.findViewById(R.id.camera_hud));
+            if (((Camera_view) activity).hasCameraOverlay()) {
+                remoteServer.setPreviewViews(activity.findViewById(R.id.main), null);
+            } else {
+                remoteServer.setPreviewViews(activity.findViewById(R.id.camera_container),
+                        activity.findViewById(R.id.camera_hud));
+            }
         } else {
             remoteServer.setPreviewViews(activity.getWindow().getDecorView(), null);
         }

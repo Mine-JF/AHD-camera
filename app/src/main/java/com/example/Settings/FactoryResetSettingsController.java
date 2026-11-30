@@ -9,42 +9,64 @@ import android.widget.Toast;
 
 import com.example.ahd_camera.R;
 
-// 恢复出厂设置页：直接跳转到 Android 系统的恢复出厂设置界面。
+// The in-app Yes/No panel is the final confirmation; Android performs the reset.
 public class FactoryResetSettingsController implements SettingsContentController {
 
     private static final String TAG = "FactoryReset";
-    private static final String SETTINGS_PACKAGE = "com.android.settings";
-    private static final String SETTINGS_SUB_SETTINGS = "com.android.settings.SubSettings";
-    private static final String SETTINGS_MASTER_CLEAR_FRAGMENT = "com.android.settings.MasterClear";
-    private static final String EXTRA_SHOW_FRAGMENT = ":settings:show_fragment";
-    private static final String EXTRA_NO_HEADERS = ":settings:no_headers";
-    private static final String EXTRA_SHOW_FRAGMENT_AS_SUBSETTING =
-            ":settings:show_fragment_as_subsetting";
+    private static final String ACTION_FACTORY_RESET = "android.intent.action.FACTORY_RESET";
+    private boolean resetRequested;
 
     private final Context context;
+    private final Runnable onCancel;
 
     public FactoryResetSettingsController(Context context) {
+        this(context, () -> {
+            if (context instanceof android.app.Activity) {
+                ((android.app.Activity) context).onBackPressed();
+            }
+        });
+    }
+
+    public FactoryResetSettingsController(Context context, Runnable onCancel) {
         this.context = context;
+        this.onCancel = onCancel;
     }
 
     @Override
     public void bind(View view) {
         Button resetButton = view.findViewById(R.id.btn_factory_reset);
-        resetButton.setOnClickListener(v -> openSystemFactoryResetPage());
+        View cancelButton = view.findViewById(R.id.btn_factory_reset_cancel);
+        cancelButton.setOnClickListener(v -> onCancel.run());
+        cancelButton.post(cancelButton::requestFocus);
+        resetButton.setOnClickListener(v -> requestFactoryReset(resetButton));
     }
 
-    private void openSystemFactoryResetPage() {
+    private void requestFactoryReset(Button resetButton) {
+        if (resetRequested) return;
+        if (!"board".equals(com.example.ahd_camera.BuildConfig.FLAVOR)
+                || context.checkSelfPermission("android.permission.MASTER_CLEAR")
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            Log.e(TAG, "factory reset rejected: board flavor and MASTER_CLEAR grant required");
+            Toast.makeText(context, R.string.settings_factory_reset_failed, Toast.LENGTH_SHORT).show();
+            return;
+        }
         try {
-            Log.w(TAG, "openSystemFactoryResetPage: preparing to launch system reset page");
-            Intent intent = new Intent(Intent.ACTION_MAIN);
-            intent.setClassName(SETTINGS_PACKAGE, SETTINGS_SUB_SETTINGS);
-            intent.putExtra(EXTRA_SHOW_FRAGMENT, SETTINGS_MASTER_CLEAR_FRAGMENT);
-            intent.putExtra(EXTRA_NO_HEADERS, true);
-            intent.putExtra(EXTRA_SHOW_FRAGMENT_AS_SUBSETTING, true);
-            context.startActivity(intent);
-            Log.d(TAG, "openSystemFactoryResetPage: launched");
+            resetRequested = true;
+            resetButton.setEnabled(false);
+            Intent intent = new Intent(ACTION_FACTORY_RESET);
+            intent.setPackage("android");
+            intent.addFlags(Intent.FLAG_RECEIVER_FOREGROUND);
+            intent.putExtra("android.intent.extra.REASON",
+                    context.getString(R.string.settings_factory_reset_reason));
+            // Do not request formatting of the user's removable SD/USB media.
+            intent.putExtra("android.intent.extra.WIPE_EXTERNAL_STORAGE", false);
+            intent.putExtra("android.intent.extra.WIPE_ESIMS", false);
+            context.sendBroadcast(intent);
+            Log.w(TAG, "factory reset request sent to Android; external storage wipe=false");
         } catch (RuntimeException e) {
-            Log.e(TAG, "openSystemFactoryResetPage: failed", e);
+            resetRequested = false;
+            resetButton.setEnabled(true);
+            Log.e(TAG, "factory reset request failed", e);
             Toast.makeText(context, R.string.settings_factory_reset_failed, Toast.LENGTH_SHORT).show();
         }
     }

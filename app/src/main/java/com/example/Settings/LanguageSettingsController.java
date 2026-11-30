@@ -50,7 +50,6 @@ public class LanguageSettingsController implements SettingsContentController {
 
             try {
                 AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(languageTag));
-                activity.overridePendingTransition(0, 0);
                 Log.d(TAG, "click: language switched to=" + languageTag);
             } catch (RuntimeException e) {
                 Log.e(TAG, "click: switch language failed", e);

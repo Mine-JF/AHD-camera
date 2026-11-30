@@ -22,6 +22,7 @@
 #include <thread>
 #include <chrono>
 #include <vector>
+#include <unordered_map>
 
 #include <fcntl.h>
 #include <poll.h>
@@ -39,6 +40,7 @@ namespace {
 constexpr const char* kTag = "ahd_v4l2_jni";
 constexpr uint32_t kDefaultBufferCount = 4;
 constexpr int kPollTimeoutMs = 1500;
+constexpr int64_t kDiagnosticLogIntervalMs = 10'000;
 constexpr uint32_t kTargetFps = 30;
 constexpr int kRemoteWidth = 640;
 constexpr int kRemoteHeight = 360;
@@ -357,6 +359,7 @@ bool ReadCounterValueLocked(int32_t* counterValue) {
         }
         received.insert(received.end(), buffer, buffer + bytesRead);
 
+        bool decodedCounter = false;
         while (received.size() >= 9) {
             if (received[0] != 0x55 || received[1] != 0xaa) {
                 received.erase(received.begin());
@@ -394,9 +397,17 @@ bool ReadCounterValueLocked(int32_t* counterValue) {
                         | (static_cast<uint32_t>(received[valueIndex + 2]) << 8)
                         | static_cast<uint32_t>(received[valueIndex + 3]);
                 *counterValue = static_cast<int32_t>(unsignedValue);
-                return true;
+                decodedCounter = true;
             }
+            // Consume every validated frame, including active counter reports.
+            // Otherwise the first report stays at the head forever and newer
+            // movements repeatedly publish that same old value.
             received.erase(received.begin(), received.begin() + frameLength);
+        }
+        // A read may contain multiple reports: publish the newest complete value,
+        // keeping only the unfinished tail for the next read.
+        if (decodedCounter) {
+            return true;
         }
     }
     SetLastError("Timed out waiting for DnkCounter response");
@@ -652,7 +663,7 @@ void PreviewLoop(CameraContext* context) {
                 fpsWindowFrames++;
                 const auto now = Clock::now();
                 const auto elapsedMs = std::chrono::duration_cast<std::chrono::milliseconds>(now - fpsWindowStart).count();
-                if (elapsedMs >= 1000) {
+                if (elapsedMs >= kDiagnosticLogIntervalMs) {
                     const double fps = fpsWindowFrames * 1000.0 / static_cast<double>(elapsedMs);
                     LogPrint(ANDROID_LOG_INFO,
                             "Preview stats: %s %ux%u format=%08x fps=%.2f rendered=%u",
@@ -1059,9 +1070,29 @@ Java_com_example_ahd_1camera_V4l2CameraNative_nativeGetAhdInputPresence(
     // The ARK7128 driver follows rkmodule_vc_hotplug_info's documented ABI:
     // bit 0 is 1 for a valid AHD input and 0 for no input.
     const jint normalizedPresence = driverReportsPlugged ? 1 : 0;
-    LogPrint(ANDROID_LOG_INFO,
-            "AHD hotplug: subdev=%s raw_detect_status=0x%02x normalized_presence=%d",
-            path.c_str(), info.detect_status, normalizedPresence);
+    // Keep polling fast; rate-limit unchanged diagnostics independently per subdevice.
+    struct HotplugLogState {
+        std::chrono::steady_clock::time_point last;
+        uint8_t raw = 0;
+        bool initialized = false;
+    };
+    static std::mutex logMutex;
+    static std::unordered_map<std::string, HotplugLogState> logStates;
+    {
+        std::lock_guard<std::mutex> lock(logMutex);
+        const auto now = std::chrono::steady_clock::now();
+        auto& state = logStates[path];
+        if (!state.initialized || state.raw != info.detect_status
+                || std::chrono::duration_cast<std::chrono::milliseconds>(
+                        now - state.last).count() >= kDiagnosticLogIntervalMs) {
+            LogPrint(ANDROID_LOG_INFO,
+                    "AHD hotplug: subdev=%s raw_detect_status=0x%02x normalized_presence=%d",
+                    path.c_str(), info.detect_status, normalizedPresence);
+            state.last = now;
+            state.raw = info.detect_status;
+            state.initialized = true;
+        }
+    }
     return normalizedPresence;
 }
 

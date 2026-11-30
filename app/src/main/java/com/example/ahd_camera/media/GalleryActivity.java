@@ -40,6 +40,11 @@ public class GalleryActivity extends AppCompatActivity {
 
     private static final String TAG = "GalleryActivity";
     private static final int GRID_SPAN_COUNT = 3;
+    public static final String EXTRA_VIDEO_PLAYBACK = "video_playback";
+    private static final int PAGE_SIZE = 8;
+    private boolean videoPlayback;
+    private int page;
+    private final List<GalleryItem> allVideos = new ArrayList<>();
 
     private RecyclerView recyclerView;
     private TextView emptyView;
@@ -60,14 +65,21 @@ public class GalleryActivity extends AppCompatActivity {
         Log.d(TAG, "onCreate: enter");
         Utils.prepareFullscreenWindow(getWindow());
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_gallery);
+        videoPlayback = getIntent().getBooleanExtra(EXTRA_VIDEO_PLAYBACK, false);
+        setContentView(videoPlayback ? R.layout.activity_video_playback : R.layout.activity_gallery);
 
         recyclerView = findViewById(R.id.gallery_recycler_view);
         emptyView = findViewById(R.id.gallery_empty_text);
-        adapter = new GalleryAdapter(getContentResolver(), this::openPreview);
+        adapter = new GalleryAdapter(getContentResolver(), this::openPreview, videoPlayback);
 
-        recyclerView.setLayoutManager(new GridLayoutManager(this, GRID_SPAN_COUNT));
+        recyclerView.setLayoutManager(new GridLayoutManager(this, videoPlayback ? 1 : GRID_SPAN_COUNT));
         recyclerView.setAdapter(adapter);
+        if (videoPlayback) {
+            findViewById(R.id.playback_previous).setOnClickListener(v -> changePage(-1));
+            findViewById(R.id.playback_next).setOnClickListener(v -> changePage(1));
+            updatePlaybackPath();
+            renderVideoPage();
+        }
         Log.d(TAG, "onCreate: recycler initialized");
     }
 
@@ -77,6 +89,12 @@ public class GalleryActivity extends AppCompatActivity {
         Log.d(TAG, "onResume: ensure permission and load");
         Utils.hideSystemUI(getWindow());
         if (!StorageUtils.hasMountedRemovableStorage(this)) {
+            if (videoPlayback) {
+                allVideos.clear();
+                updatePlaybackPath();
+                renderVideoPage();
+                return;
+            }
             adapter.submitItems(Collections.emptyList());
             emptyView.setText(R.string.storage_insert_usb);
             return;
@@ -110,7 +128,8 @@ public class GalleryActivity extends AppCompatActivity {
 
         Log.w(TAG, "ensureMediaPermissionAndLoad: request permission");
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            mediaPermissionLauncher.launch(new String[]{
+            mediaPermissionLauncher.launch(videoPlayback ? new String[]{Manifest.permission.READ_MEDIA_VIDEO}
+                    : new String[]{
                     Manifest.permission.READ_MEDIA_IMAGES,
                     Manifest.permission.READ_MEDIA_VIDEO
             });
@@ -121,8 +140,9 @@ public class GalleryActivity extends AppCompatActivity {
 
     private boolean hasMediaReadPermission() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            return ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_IMAGES)
+            return (videoPlayback || ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_IMAGES)
                     == PackageManager.PERMISSION_GRANTED
+                    )
                     && ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_VIDEO)
                     == PackageManager.PERMISSION_GRANTED;
         }
@@ -176,6 +196,10 @@ public class GalleryActivity extends AppCompatActivity {
                 String.valueOf(MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE),
                 String.valueOf(MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO)
         };
+        if (videoPlayback) {
+            selection = MediaStore.Files.FileColumns.MEDIA_TYPE + "=?";
+            selectionArgs = new String[]{String.valueOf(MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO)};
+        }
         String sortOrder = MediaStore.Files.FileColumns.DATE_MODIFIED + " DESC";
 
         try (Cursor cursor = getContentResolver().query(
@@ -235,6 +259,13 @@ public class GalleryActivity extends AppCompatActivity {
     }
 
     private void showItems(List<GalleryItem> items) {
+        if (videoPlayback) {
+            allVideos.clear();
+            if (StorageUtils.hasMountedRemovableStorage(this)) allVideos.addAll(items);
+            updatePlaybackPath();
+            renderVideoPage();
+            return;
+        }
         if (!StorageUtils.hasMountedRemovableStorage(this)) {
             adapter.submitItems(Collections.emptyList());
             emptyView.setText(R.string.storage_insert_usb);
@@ -244,6 +275,57 @@ public class GalleryActivity extends AppCompatActivity {
         emptyView.setText(items.isEmpty() ? getString(R.string.gallery_empty) : "");
         if (!items.isEmpty()) {
             recyclerView.post(() -> focusGalleryItem(adapter.getSelectedPosition()));
+        }
+    }
+
+    private void updatePlaybackPath() {
+        android.os.storage.StorageManager manager = getSystemService(android.os.storage.StorageManager.class);
+        List<String> paths = new ArrayList<>();
+        if (manager != null) {
+            for (android.os.storage.StorageVolume volume : manager.getStorageVolumes()) {
+                if (volume.isRemovable() && volume.getDirectory() != null
+                        && (android.os.Environment.MEDIA_MOUNTED.equals(volume.getState())
+                        || android.os.Environment.MEDIA_MOUNTED_READ_ONLY.equals(volume.getState()))) {
+                    paths.add(volume.getDirectory().getAbsolutePath());
+                }
+            }
+        }
+        ((TextView) findViewById(R.id.playback_path)).setText("path: "
+                + (paths.isEmpty() ? getString(R.string.storage_insert_usb) : android.text.TextUtils.join(" | ", paths)));
+    }
+
+    private void changePage(int delta) {
+        int pages = Math.max(1, (allVideos.size() + PAGE_SIZE - 1) / PAGE_SIZE);
+        page = (page + delta + pages) % pages;
+        renderVideoPage();
+    }
+
+    private void renderVideoPage() {
+        int pages = Math.max(1, (allVideos.size() + PAGE_SIZE - 1) / PAGE_SIZE);
+        page = Math.min(page, pages - 1);
+        int start = page * PAGE_SIZE;
+        adapter.submitItems(new ArrayList<>(allVideos.subList(start,
+                Math.min(start + PAGE_SIZE, allVideos.size()))));
+        if (adapter.getItemCount() > 0) {
+            adapter.setSelectedPosition(0);
+            recyclerView.post(() -> focusGalleryItem(0));
+        }
+        emptyView.setText(!StorageUtils.hasMountedRemovableStorage(this)
+                ? getString(R.string.storage_insert_usb)
+                : allVideos.isEmpty() ? getString(R.string.playback_no_files) : "");
+        ((TextView) findViewById(R.id.playback_page)).setText(
+                String.format(Locale.US, "Page%03d/%03d", page + 1, pages));
+    }
+
+    public void handleRemoteCommand(String command) {
+        switch (command) {
+            case "UP_DOWN": moveSelection(videoPlayback ? -1 : -GRID_SPAN_COUNT); break;
+            case "DOWN_DOWN": moveSelection(videoPlayback ? 1 : GRID_SPAN_COUNT); break;
+            case "LEFT_DOWN": if (videoPlayback) changePage(-1); else moveSelection(-1); break;
+            case "RIGHT_DOWN": if (videoPlayback) changePage(1); else moveSelection(1); break;
+            case "OK": openSelectedItem(); break;
+            case "HOME": case "MENU": case "BACK": finish(); break;
+            default: break;
         }
     }
 
@@ -322,16 +404,16 @@ public class GalleryActivity extends AppCompatActivity {
                     openSelectedItem();
                     return true;
                 case KeyEvent.KEYCODE_BUTTON_12:
-                    moveSelection(-1);
+                    if (videoPlayback) changePage(-1); else moveSelection(-1);
                     return true;
                 case KeyEvent.KEYCODE_BUTTON_13:
-                    moveSelection(1);
+                    if (videoPlayback) changePage(1); else moveSelection(1);
                     return true;
                 case KeyEvent.KEYCODE_BUTTON_10:
-                    moveSelection(-GRID_SPAN_COUNT);
+                    moveSelection(videoPlayback ? -1 : -GRID_SPAN_COUNT);
                     return true;
                 case KeyEvent.KEYCODE_BUTTON_11:
-                    moveSelection(GRID_SPAN_COUNT);
+                    moveSelection(videoPlayback ? 1 : GRID_SPAN_COUNT);
                     return true;
                 default:
                     break;

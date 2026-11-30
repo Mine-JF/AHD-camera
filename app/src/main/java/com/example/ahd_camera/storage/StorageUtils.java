@@ -23,6 +23,48 @@ import java.util.Set;
 public final class StorageUtils {
 
     private static final String TAG = "StorageUtils";
+    private static final long LOG_INTERVAL_MS = 10_000L;
+    private static final java.util.Map<String, Long> logTimes = new java.util.HashMap<>();
+    private static Set<String> cachedMediaVolumes = Collections.emptySet();
+    private static String cachedVolumeSignature = "";
+    private static long mediaVolumesCheckedAt;
+    private static boolean mediaVolumesCached;
+
+    private static void logPeriodic(int priority, String key, String message, Throwable... errors) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        synchronized (logTimes) {
+            Long last = logTimes.get(key);
+            if (last != null && now - last < LOG_INTERVAL_MS) return;
+            logTimes.put(key, now);
+        }
+        Log.println(priority, TAG, message + (errors.length == 0 ? ""
+                : "\\n" + Log.getStackTraceString(errors[0])));
+    }
+
+    // Reuse only fully indexed, unchanged volume snapshots. Always inspect mounted
+    // volumes first so a physical insert/remove bypasses the cache immediately.
+    private static synchronized Set<String> indexedVolumes(Context context, List<StorageVolume> volumes) {
+        StringBuilder signature = new StringBuilder();
+        boolean allIndexed = true;
+        for (StorageVolume volume : volumes) {
+            String name = volume.getMediaStoreVolumeName();
+            signature.append(volume.getUuid()).append(':').append(volume.getState())
+                    .append(':').append(name).append(';');
+            if (volume.isRemovable()
+                    && (Environment.MEDIA_MOUNTED.equals(volume.getState())
+                    || Environment.MEDIA_MOUNTED_READ_ONLY.equals(volume.getState()))
+                    && name != null && !cachedMediaVolumes.contains(name)) allIndexed = false;
+        }
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (!mediaVolumesCached || !signature.toString().equals(cachedVolumeSignature)
+                || !allIndexed || now - mediaVolumesCheckedAt >= LOG_INTERVAL_MS) {
+            cachedMediaVolumes = new HashSet<>(MediaStore.getExternalVolumeNames(context));
+            cachedVolumeSignature = signature.toString();
+            mediaVolumesCheckedAt = now;
+            mediaVolumesCached = true;
+        }
+        return new HashSet<>(cachedMediaVolumes);
+    }
 
     private StorageUtils() {
     }
@@ -38,7 +80,7 @@ public final class StorageUtils {
     public static String getPreferredRemovableVolumeName(Context context) {
         List<String> volumeNames = getMountedSdCardVolumeNames(context);
         if (volumeNames.isEmpty()) {
-            Log.w(TAG, "getPreferredRemovableVolumeName: no removable volume");
+            logPeriodic(Log.WARN, "storage_1", "getPreferredRemovableVolumeName: no removable volume");
             return null;
         }
         StorageManager manager = context.getSystemService(StorageManager.class);
@@ -47,13 +89,13 @@ public final class StorageUtils {
                 for (StorageVolume volume : manager.getStorageVolumes()) {
                     if (volumeName.equals(volume.getMediaStoreVolumeName())
                             && Environment.MEDIA_MOUNTED.equals(volume.getState())) {
-                        Log.d(TAG, "getPreferredRemovableVolumeName: volumeName=" + volumeName);
+                        logPeriodic(Log.DEBUG, "storage_2", "getPreferredRemovableVolumeName: volumeName=" + volumeName);
                         return volumeName;
                     }
                 }
             }
         }
-        Log.w(TAG, "getPreferredRemovableVolumeName: removable storage is read-only");
+        logPeriodic(Log.WARN, "storage_3", "getPreferredRemovableVolumeName: removable storage is read-only");
         return null;
     }
 
@@ -81,46 +123,47 @@ public final class StorageUtils {
                 }
             }
         } catch (IOException e) {
-            Log.w(TAG, "Unable to identify MMC mount; using removable volumes", e);
+            logPeriodic(Log.WARN, "storage_4", "Unable to identify MMC mount; using removable volumes", e);
         }
         if (!sdCards.isEmpty()) {
-            Log.i(TAG, "Mounted SD card MediaStore volumes=" + sdCards);
+            logPeriodic(Log.INFO, "storage_5", "Mounted SD card MediaStore volumes=" + sdCards);
             return sdCards;
         }
-        Log.w(TAG, "MMC mount not identified; using mounted removable volumes=" + volumes);
+        logPeriodic(Log.WARN, "storage_6", "MMC mount not identified; using mounted removable volumes=" + volumes);
         return volumes;
     }
 
     public static List<String> getMountedRemovableVolumeNames(Context context) {
         StorageManager storageManager = context.getSystemService(StorageManager.class);
         if (storageManager == null) {
-            Log.w(TAG, "getMountedRemovableVolumeNames: storageManager is null");
+            logPeriodic(Log.WARN, "storage_7", "getMountedRemovableVolumeNames: storageManager is null");
             return Collections.emptyList();
         }
 
-        Set<String> mediaStoreVolumeNames = new HashSet<>(MediaStore.getExternalVolumeNames(context));
+        List<StorageVolume> volumes = storageManager.getStorageVolumes();
+        Set<String> mediaStoreVolumeNames = indexedVolumes(context, volumes);
         List<String> removableVolumeNames = new ArrayList<>();
-        for (StorageVolume volume : storageManager.getStorageVolumes()) {
+        for (StorageVolume volume : volumes) {
             if (!volume.isRemovable()) {
                 continue;
             }
             String state = volume.getState();
             if (!Environment.MEDIA_MOUNTED.equals(state)
                     && !Environment.MEDIA_MOUNTED_READ_ONLY.equals(state)) {
-                Log.d(TAG, "getMountedRemovableVolumeNames: skip state=" + state);
+                logPeriodic(Log.DEBUG, "storage_8", "getMountedRemovableVolumeNames: skip state=" + state);
                 continue;
             }
             String volumeName = volume.getMediaStoreVolumeName();
             if (volumeName == null || volumeName.isEmpty()) {
-                Log.w(TAG, "getMountedRemovableVolumeNames: skip volume without MediaStore name");
+                logPeriodic(Log.WARN, "storage_9", "getMountedRemovableVolumeNames: skip volume without MediaStore name");
                 continue;
             }
             if (!mediaStoreVolumeNames.contains(volumeName)) {
-                Log.w(TAG, "getMountedRemovableVolumeNames: volume not indexed, volumeName=" + volumeName);
+                logPeriodic(Log.WARN, "storage_10", "getMountedRemovableVolumeNames: volume not indexed, volumeName=" + volumeName);
                 continue;
             }
             removableVolumeNames.add(volumeName);
-            Log.d(TAG, "getMountedRemovableVolumeNames: add volumeName=" + volumeName
+            logPeriodic(Log.DEBUG, "storage_11", "getMountedRemovableVolumeNames: add volumeName=" + volumeName
                     + ", uuid=" + volume.getUuid()
                     + ", directory=" + volume.getDirectory()
                     + ", description=" + volume.getDescription(context));

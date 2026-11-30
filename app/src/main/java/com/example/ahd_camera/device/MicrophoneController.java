@@ -9,6 +9,8 @@ public final class MicrophoneController {
     private static final String TAG = "MicrophoneController";
 
     private final AudioManager audioManager;
+    private long lastStatusLogAt;
+    private Boolean lastLoggedEnabled;
 
     public MicrophoneController(Context context) {
         audioManager = context.getSystemService(AudioManager.class);
@@ -22,7 +24,15 @@ public final class MicrophoneController {
             return true;
         }
         boolean enabled = !audioManager.isMicrophoneMute();
-        Log.d(TAG, "isEnabled: enabled=" + enabled);
+        synchronized (this) {
+            long now = android.os.SystemClock.elapsedRealtime();
+            if (lastLoggedEnabled == null || lastLoggedEnabled != enabled
+                    || now - lastStatusLogAt >= 10_000L) {
+                Log.d(TAG, "isEnabled: enabled=" + enabled);
+                lastStatusLogAt = now;
+                lastLoggedEnabled = enabled;
+            }
+        }
         return enabled;
     }
 
