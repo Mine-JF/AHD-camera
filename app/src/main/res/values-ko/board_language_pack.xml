@@ -1,0 +1,31 @@
+<resources>
+    <string name="board_album">미디어 갤러리</string>
+    <string name="board_brand">산업용 내시경</string>
+    <string name="board_counter_reset">거리 영점 조정</string>
+    <string name="board_device">장치 상태</string>
+    <string name="board_device_brightness">화면 밝기</string>
+    <string name="board_device_connections">연결 및 주변기기</string>
+    <string name="board_device_counter">거리계 설정</string>
+    <string name="board_device_gimbal">팬틸트 제어</string>
+    <string name="board_device_language">언어</string>
+    <string name="board_device_media">미디어 저장 설정</string>
+    <string name="board_device_sound">키 소리 설정</string>
+    <string name="board_device_time">날짜 및 시간</string>
+    <string name="board_exit_fullscreen">전체 화면 종료</string>
+    <string name="board_freeze">화면 정지</string>
+    <string name="board_fullscreen">전체 화면</string>
+    <string name="board_gimbal">팬틸트 및 초점</string>
+    <string name="board_image">영상 조정</string>
+    <string name="board_language_choose">인터페이스 언어 선택</string>
+    <string name="board_language_close">끄기</string>
+    <string name="board_language_count">13개 언어</string>
+    <string name="board_language_save">언어 적용</string>
+    <string name="board_live">실시간 검사</string>
+    <string name="board_photo">사진 촬영</string>
+    <string name="board_record">동영상</string>
+    <string name="board_records">검사 기록</string>
+    <string name="board_settings">장치 설정</string>
+    <string name="board_sticks">듀얼 터치 조이스틱</string>
+    <string name="board_time_close">끄기</string>
+    <string name="gimbal_home">중앙 복귀</string>
+</resources>

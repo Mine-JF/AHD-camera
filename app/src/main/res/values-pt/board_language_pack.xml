@@ -1,0 +1,31 @@
+<resources>
+    <string name="board_album">Galeria</string>
+    <string name="board_brand">Videoscópio industrial</string>
+    <string name="board_counter_reset">Zerar distância</string>
+    <string name="board_device">Estado do dispositivo</string>
+    <string name="board_device_brightness">Brilho da tela</string>
+    <string name="board_device_connections">Conexões e periféricos</string>
+    <string name="board_device_counter">Contador de distância</string>
+    <string name="board_device_gimbal">Controle de rotação</string>
+    <string name="board_device_language">Idioma</string>
+    <string name="board_device_media">Salvar mídia</string>
+    <string name="board_device_sound">Som das teclas</string>
+    <string name="board_device_time">Data e hora</string>
+    <string name="board_exit_fullscreen">Sair da tela cheia</string>
+    <string name="board_freeze">Congelar imagem</string>
+    <string name="board_fullscreen">Tela cheia</string>
+    <string name="board_gimbal">Rotação e foco</string>
+    <string name="board_image">Ajuste de imagem</string>
+    <string name="board_language_choose">Selecionar idioma</string>
+    <string name="board_language_close">Desativar</string>
+    <string name="board_language_count">13 idiomas</string>
+    <string name="board_language_save">Aplicar idioma</string>
+    <string name="board_live">Inspeção ao vivo</string>
+    <string name="board_photo">Tirar foto</string>
+    <string name="board_record">Vídeo</string>
+    <string name="board_records">Registro de inspeção</string>
+    <string name="board_settings">Configurações do dispositivo</string>
+    <string name="board_sticks">Dois joysticks touch</string>
+    <string name="board_time_close">Desativar</string>
+    <string name="gimbal_home">Centralizar</string>
+</resources>

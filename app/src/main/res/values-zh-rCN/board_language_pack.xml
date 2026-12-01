@@ -1,0 +1,7 @@
+<resources>
+    <string name="board_language_choose">选择界面语言</string>
+    <string name="board_language_close">关闭</string>
+    <string name="board_language_count">13 种语言可选</string>
+    <string name="board_language_save">保存语言选择</string>
+    <string name="board_language_title">语言设置</string>
+</resources>

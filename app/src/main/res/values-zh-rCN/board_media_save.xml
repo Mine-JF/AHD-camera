@@ -1,0 +1,14 @@
+<resources>
+<string name="media_save_photos">照片</string>
+<string name="media_save_videos">录像</string>
+<string name="media_save_photo">照片格式</string>
+<string name="media_save_codec">视频编码</string>
+<string name="media_save_segment">每段时长</string>
+<string name="media_save_continuous">不分段</string>
+<string name="media_save_minutes">%1$d 分钟</string>
+<string name="media_save_photo_path">外置存储 · Pictures/AHD_Camera</string>
+<string name="media_save_video_path">外置存储 · Movies/AHD_Camera · MP4</string>
+<string name="media_save_segment_hint">设置从下次录像起生效，分段在关键帧处切换。</string>
+<string name="media_save_no_hevc">未检测到兼容的 H.265 编码器。</string>
+<string name="media_save_done">影像保存设置已保存</string>
+</resources>

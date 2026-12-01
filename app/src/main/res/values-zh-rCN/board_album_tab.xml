@@ -1,0 +1,6 @@
+<resources>
+<string name="album_photo_type">照片 · Pictures/AHD_Camera</string>
+<string name="album_video_type">录像 · Movies/AHD_Camera</string>
+<string name="album_photo_empty">没有符合条件的照片</string>
+<string name="album_video_empty">没有符合条件的录像</string>
+</resources>

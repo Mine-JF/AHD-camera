@@ -1,0 +1,18 @@
+<resources>
+<string name="device_status_probe">Probe connection</string>
+<string name="device_status_gimbal">Gimbal status</string>
+<string name="device_status_focus">Focus status</string>
+<string name="device_status_light">Illumination</string>
+<string name="device_status_storage">Storage status</string>
+<string name="device_status_battery">Battery</string>
+<string name="device_status_connections">View connectivity and peripherals</string>
+<string name="device_status_firmware">View storage and system version</string>
+<string name="device_status_unknown_gimbal">No position feedback</string>
+<string name="device_status_manual">Manual focus</string>
+<string name="device_status_focus_level">Manual focus · Level %1$d</string>
+<string name="device_status_light_on">Light on</string>
+<string name="device_status_light_off">Light off</string>
+<string name="device_status_wifi_on">Wi-Fi connected</string>
+<string name="device_status_wifi_off">Wi-Fi not connected</string>
+<string name="device_status_version">System version: %1$s</string>
+</resources>

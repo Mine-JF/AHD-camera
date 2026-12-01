@@ -1,0 +1,8 @@
+<resources>
+    <string name="key_sound_separate">Key feedback and recording audio are independent.</string>
+    <string name="key_sound_enable">Enable key sounds</string>
+    <string name="key_sound_volume">Key sound volume</string>
+    <string name="key_sound_percent">%1$d%%</string>
+    <string name="key_sound_test">Play test sound</string>
+    <string name="key_sound_output">Uses the Android system audio output. Settings are saved automatically.</string>
+</resources>

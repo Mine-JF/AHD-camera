@@ -1,11 +1,186 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#E61932BB" android:padding="18dp" android:orientation="vertical" android:clickable="true" android:elevation="18dp">
-<TextView android:id="@+id/settings_overlay_title" android:layout_width="match_parent" android:layout_height="48dp" android:text="@string/settings_title" android:textSize="26sp" android:textStyle="bold" android:textColor="#FFE194"/>
-<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-<LinearLayout android:id="@+id/settings_tile_home" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
-<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"><Button android:id="@+id/settings_tile_language" style="@style/SystemSettingsTile" android:backgroundTint="@color/settings_tile_cyan" android:text="@string/settings_menu_language" /><Button android:id="@+id/settings_tile_counter" style="@style/SystemSettingsTile" android:backgroundTint="@color/settings_tile_amber" android:text="@string/settings_menu_count" /><Button android:id="@+id/settings_tile_storage" style="@style/SystemSettingsTile" android:backgroundTint="@color/settings_tile_green" android:text="@string/settings_menu_storage_card" /></LinearLayout>
-<LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"><Button android:id="@+id/settings_tile_reset" style="@style/SystemSettingsTile" android:backgroundTint="@color/settings_tile_purple" android:text="@string/settings_menu_factory_reset" /><Button android:id="@+id/settings_tile_time" style="@style/SystemSettingsTile" android:backgroundTint="@color/settings_tile_cyan" android:text="@string/settings_menu_time" /><LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical"><LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"><Button android:id="@+id/settings_tile_extra_1" style="@style/SystemSettingsTile" android:backgroundTint="@color/settings_tile_purple" android:text="①" /><Button android:id="@+id/settings_tile_extra_2" style="@style/SystemSettingsTile" android:backgroundTint="@color/settings_tile_pink" android:text="@string/login_title" /></LinearLayout><LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"><Button android:id="@+id/settings_tile_extra_3" style="@style/SystemSettingsTile" android:backgroundTint="@color/settings_tile_amber" android:text="③" /><Button android:id="@+id/settings_tile_extra_4" style="@style/SystemSettingsTile" android:backgroundTint="@color/settings_tile_green" android:text="@string/settings_menu_system_info" /></LinearLayout></LinearLayout></LinearLayout>
-</LinearLayout>
-<FrameLayout android:id="@+id/overlay_right_content" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginStart="70dp" android:layout_marginEnd="70dp" android:clickable="true" android:background="@color/settings_panel_background" android:visibility="gone"/>
-</FrameLayout>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/settings_overlay_title"
+        android:layout_width="match_parent"
+        android:layout_height="60dp"
+        android:gravity="center_vertical"
+        android:paddingStart="6dp"
+        android:text="@string/board_settings"
+        android:textColor="#EDF5F9"
+        android:textSize="44sp"
+        android:textStyle="bold" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/board_sticks_panel">
+
+        <ScrollView
+            android:id="@+id/settings_tile_home"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:fillViewport="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="18dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/board_settings"
+                    android:textColor="#42BAFF"
+                    android:textSize="34sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="116dp"
+                    android:layout_weight="2"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        style="@style/BoardSettingsTile"
+                        android:focusable="false"
+                        android:gravity="center_vertical"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:text="@string/board_device_brightness"
+                            android:textSize="28sp" android:textColor="#EDF5F9" />
+
+                        <SeekBar
+                            android:id="@+id/device_brightness"
+                            android:layout_width="match_parent"
+                            android:layout_height="32dp"
+                            android:contentDescription="@string/board_device_brightness"
+                            android:focusable="true"
+                            android:max="10"
+                            android:progressTint="#42BAFF"
+                            android:thumbTint="#42BAFF" />
+                        <TextView android:id="@+id/board_device_brightness_help" android:layout_width="match_parent"
+                            android:layout_height="wrap_content" android:text="@string/board_device_brightness_hint"
+                            android:textColor="#9FB0BB" android:textSize="22sp"/>
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/settings_tile_time"
+                        style="@style/BoardSettingsTile"
+                        android:text="@string/board_device_time" />
+
+                    <TextView
+                        android:id="@+id/settings_tile_language"
+                        style="@style/BoardSettingsTile"
+                        android:text="@string/board_device_language" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="116dp"
+                    android:layout_weight="2"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/settings_tile_gimbal"
+                        style="@style/BoardSettingsTile"
+                        android:text="@string/board_device_gimbal" />
+
+                    <TextView
+                        android:id="@+id/settings_tile_counter"
+                        style="@style/BoardSettingsTile"
+                        android:text="@string/board_device_counter" />
+
+                    <TextView
+                        android:id="@+id/settings_tile_media"
+                        style="@style/BoardSettingsTile"
+                        android:text="@string/board_device_media" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="94dp"
+                    android:layout_weight="1"
+                    android:layout_marginTop="8dp"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/settings_tile_connections"
+                        style="@style/BoardSettingsTile"
+                        android:gravity="center"
+                        android:text="@string/board_device_connections" />
+
+                    <TextView
+                        android:id="@+id/settings_tile_storage"
+                        style="@style/BoardSettingsTile"
+                        android:gravity="center"
+                        android:text="@string/board_device_storage" />
+
+                    <TextView
+                        android:id="@+id/settings_tile_sound"
+                        style="@style/BoardSettingsTile"
+                        android:gravity="center"
+                        android:text="@string/board_device_sound" />
+
+                    <TextView
+                        android:id="@+id/settings_tile_signal"
+                        style="@style/BoardSettingsTile"
+                        android:alpha="0.5"
+                        android:enabled="false"
+                        android:gravity="center"
+                        android:text="@string/board_device_signal" />
+                </LinearLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="9dp"
+                    android:background="#31434F" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical">
+
+                    <LinearLayout android:layout_width="0dp" android:layout_weight="3"
+                        android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginEnd="12dp">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:text="@string/settings_menu_factory_reset" android:textColor="#EDF5F9"
+                            android:textStyle="bold" android:textSize="28sp"/>
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                            android:layout_marginTop="5dp" android:text="@string/board_device_reset_warning"
+                            android:textColor="#B3C8D4" android:textSize="26sp"/>
+                    </LinearLayout>
+                    <TextView
+                        android:id="@+id/settings_tile_reset"
+                        style="@style/BoardSettingsTile"
+                        android:layout_height="70dp"
+                        android:gravity="center"
+                        android:text="@string/settings_menu_factory_reset"
+                        android:textColor="#FF9898" />
+                </LinearLayout>
+
+                <TextView android:id="@+id/board_device_about_line" android:layout_width="match_parent"
+                    android:layout_height="wrap_content" android:layout_marginTop="12dp"
+                    android:text="@string/board_device_about_line" android:textColor="#9FB0BB" android:textSize="26sp"/>
+            </LinearLayout>
+        </ScrollView>
+
+        <FrameLayout
+            android:id="@+id/overlay_right_content"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="10dp"
+            android:visibility="gone" />
+    </FrameLayout>
 </LinearLayout>

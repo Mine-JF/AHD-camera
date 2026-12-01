@@ -1,0 +1,31 @@
+<resources>
+    <string name="board_album">影像相簿</string>
+    <string name="board_brand">工業內窺鏡</string>
+    <string name="board_counter_reset">計米歸零</string>
+    <string name="board_device">裝置狀態</string>
+    <string name="board_device_brightness">螢幕亮度</string>
+    <string name="board_device_connections">連線與周邊</string>
+    <string name="board_device_counter">計米設定</string>
+    <string name="board_device_gimbal">雲台控制</string>
+    <string name="board_device_language">語言</string>
+    <string name="board_device_media">影像儲存設定</string>
+    <string name="board_device_sound">按鍵音設定</string>
+    <string name="board_device_time">日期與時間</string>
+    <string name="board_exit_fullscreen">退出全螢幕</string>
+    <string name="board_freeze">凍結影像</string>
+    <string name="board_fullscreen">全螢幕預覽</string>
+    <string name="board_gimbal">雲台與調焦</string>
+    <string name="board_image">影像調節</string>
+    <string name="board_language_choose">選擇介面語言</string>
+    <string name="board_language_close">關閉</string>
+    <string name="board_language_count">13 種語言可選</string>
+    <string name="board_language_save">套用語言</string>
+    <string name="board_live">即時檢測</string>
+    <string name="board_photo">拍照</string>
+    <string name="board_record">錄影</string>
+    <string name="board_records">檢測記錄</string>
+    <string name="board_settings">裝置設定</string>
+    <string name="board_sticks">觸控雙搖桿</string>
+    <string name="board_time_close">關閉</string>
+    <string name="gimbal_home">回中</string>
+</resources>

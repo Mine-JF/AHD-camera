@@ -1,0 +1,59 @@
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+ android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+ <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="8dp">
+  <TextView android:id="@+id/device_detail_title" android:layout_width="match_parent" android:layout_height="62dp"
+   android:textColor="#EDF5F9" android:textSize="46sp" android:textStyle="bold"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="172dp" android:layout_weight="1"><LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+   android:layout_margin="5dp" android:padding="10dp" android:orientation="vertical" android:background="@drawable/board_sticks_panel">
+   <TextView android:id="@+id/detail_title_0" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="34sp" android:textColor="#EDF5F9"/>
+   <TextView android:id="@+id/detail_value_0" android:textSize="26sp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="#9FB0BB"/>
+   <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1"/>
+   <TextView android:id="@+id/detail_action_0" style="@style/BoardDashboardButton" android:textSize="26sp" android:background="@drawable/board_device_tile"
+      android:layout_width="match_parent" android:layout_height="62dp" android:textColor="#42BAFF"/>
+ </LinearLayout><LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+   android:layout_margin="5dp" android:padding="10dp" android:orientation="vertical" android:background="@drawable/board_sticks_panel">
+   <TextView android:id="@+id/detail_title_1" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="34sp" android:textColor="#EDF5F9"/>
+   <TextView android:id="@+id/detail_value_1" android:textSize="26sp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="#9FB0BB"/>
+   <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1"/>
+   <TextView android:id="@+id/detail_action_1" style="@style/BoardDashboardButton" android:textSize="26sp" android:background="@drawable/board_device_tile"
+      android:layout_width="match_parent" android:layout_height="62dp" android:textColor="#42BAFF"/>
+ </LinearLayout></LinearLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="172dp" android:layout_weight="1"><LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+   android:layout_margin="5dp" android:padding="10dp" android:orientation="vertical" android:background="@drawable/board_sticks_panel">
+   <TextView android:id="@+id/detail_title_2" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="34sp" android:textColor="#EDF5F9"/>
+   <TextView android:id="@+id/detail_value_2" android:textSize="26sp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="#9FB0BB"/>
+   <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1"/>
+   <TextView android:id="@+id/detail_action_2" style="@style/BoardDashboardButton" android:textSize="26sp" android:background="@drawable/board_device_tile"
+      android:layout_width="match_parent" android:layout_height="62dp" android:textColor="#42BAFF"/>
+ </LinearLayout><LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+   android:layout_margin="5dp" android:padding="10dp" android:orientation="vertical" android:background="@drawable/board_sticks_panel">
+   <TextView android:id="@+id/detail_title_3" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="34sp" android:textColor="#EDF5F9"/>
+   <TextView android:id="@+id/detail_value_3" android:textSize="26sp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="#9FB0BB"/>
+   <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1"/>
+   <TextView android:id="@+id/detail_action_3" style="@style/BoardDashboardButton" android:textSize="26sp" android:background="@drawable/board_device_tile"
+      android:layout_width="match_parent" android:layout_height="62dp" android:textColor="#42BAFF"/>
+ </LinearLayout></LinearLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="172dp" android:layout_weight="1"><LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+   android:layout_margin="5dp" android:padding="10dp" android:orientation="vertical" android:background="@drawable/board_sticks_panel">
+   <TextView android:id="@+id/detail_title_4" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="34sp" android:textColor="#EDF5F9"/>
+   <TextView android:id="@+id/detail_value_4" android:textSize="26sp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="#9FB0BB"/>
+   <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1"/>
+   <TextView android:id="@+id/detail_action_4" style="@style/BoardDashboardButton" android:textSize="26sp" android:background="@drawable/board_device_tile"
+      android:layout_width="match_parent" android:layout_height="62dp" android:textColor="#42BAFF"/>
+ </LinearLayout><LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+   android:layout_margin="5dp" android:padding="10dp" android:orientation="vertical" android:background="@drawable/board_sticks_panel">
+   <TextView android:id="@+id/detail_title_5" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="34sp" android:textColor="#EDF5F9"/>
+   <TextView android:id="@+id/detail_value_5" android:textSize="26sp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="#9FB0BB"/>
+   <View android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1"/>
+   <TextView android:id="@+id/detail_action_5" style="@style/BoardDashboardButton" android:textSize="26sp" android:background="@drawable/board_device_tile"
+      android:layout_width="match_parent" android:layout_height="62dp" android:textColor="#42BAFF"/>
+ </LinearLayout></LinearLayout>
+
+  <LinearLayout android:layout_width="match_parent" android:layout_height="62dp">
+   <TextView android:id="@+id/device_detail_media" style="@style/BoardDashboardButton" android:textSize="26sp" android:layout_width="0dp"
+    android:layout_weight="1" android:layout_height="match_parent" android:text="@string/board_device_media"/>
+   <TextView android:id="@+id/device_detail_back" style="@style/BoardDashboardButton" android:textSize="26sp" android:layout_width="0dp"
+    android:layout_weight="1" android:layout_height="match_parent" android:text="@string/device_detail_back"/>
+  </LinearLayout>
+ </LinearLayout>
+</ScrollView>

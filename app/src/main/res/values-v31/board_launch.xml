@@ -1,0 +1,6 @@
+<resources>
+    <style name="Theme.AHD_Camera.BoardLaunch" parent="Theme.AHD_Camera.BoardLaunch.Base">
+        <item name="android:windowSplashScreenBackground">@color/board_launch_background</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_board_launch_lens_system</item>
+    </style>
+</resources>

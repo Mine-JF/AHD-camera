@@ -1,0 +1,8 @@
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@drawable/board_time_modal_frame" android:padding="5dp">
+    <CalendarView android:id="@+id/album_dropdown_calendar" android:layout_width="match_parent" android:layout_height="285dp" android:firstDayOfWeek="2" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:id="@+id/album_date_clear" style="@style/BoardAlbumButton" android:layout_width="0dp" android:layout_weight="1" android:text="@string/album_date_clear" android:layout_height="wrap_content" android:minHeight="56dp" android:paddingTop="10dp" android:paddingBottom="10dp" android:includeFontPadding="true" />
+        <Button android:id="@+id/album_date_today" style="@style/BoardAlbumButton" android:layout_width="0dp" android:layout_weight="1" android:text="@string/album_date_today" android:layout_height="wrap_content" android:minHeight="56dp" android:paddingTop="10dp" android:paddingBottom="10dp" android:includeFontPadding="true" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,0 +1,20 @@
+<resources>
+    <string name="gimbal_control">360° 云台控制</string>
+    <string name="gimbal_up">↑</string>
+    <string name="gimbal_down">↓</string>
+    <string name="gimbal_left">←</string>
+    <string name="gimbal_right">→</string>
+    <string name="gimbal_up_desc">云台向上</string>
+    <string name="gimbal_down_desc">云台向下</string>
+    <string name="gimbal_left_desc">云台向左</string>
+    <string name="gimbal_right_desc">云台向右</string>
+    <string name="gimbal_home">回中</string>
+    <string name="gimbal_azimuth">方位角 —</string>
+    <string name="gimbal_pitch">俯仰角 —</string>
+    <string name="gimbal_speed">速度 —</string>
+    <string name="gimbal_speed_modes">低速 / 中速 / 高速</string>
+    <string name="gimbal_near">近焦 −</string>
+    <string name="gimbal_far">远焦 +</string>
+    <string name="gimbal_hold">长按连续调节 · 松开停止</string>
+    <string name="gimbal_note">角度、回中与调速待主板协议支持。</string>
+</resources>

@@ -1,0 +1,13 @@
+<resources>
+    <string name="board_device_brightness">屏幕亮度</string>
+    <string name="board_device_time">日期与时间</string>
+    <string name="board_device_language">语言</string>
+    <string name="board_device_counter">计米设置</string>
+    <string name="board_device_gimbal">云台控制</string>
+    <string name="board_device_media">影像保存设置</string>
+    <string name="board_device_connections">连接与外设</string>
+    <string name="board_device_storage">存储与升级</string>
+    <string name="board_device_sound">按键音设置</string>
+    <string name="board_device_signal">512 Hz 信号发射</string>
+    <string name="board_device_reset_warning">恢复原厂设置将清除 Android 用户数据，操作前需要确认。</string>
+</resources>

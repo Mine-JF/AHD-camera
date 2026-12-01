@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/board_sticks_panel" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="vertical" android:padding="12dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/gimbal_control" android:textColor="#EDF5F9" android:textSize="32sp" android:textStyle="bold" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:gravity="center_vertical" android:layoutDirection="ltr">
+            <FrameLayout android:layout_width="@dimen/board_gimbal_dial_size" android:layout_height="@dimen/board_gimbal_dial_size" android:layout_marginEnd="10dp" android:background="@drawable/board_gimbal_dial">
+                <TextView android:id="@+id/gimbal_home" style="@style/BoardDashboardButton" android:layout_width="112dp" android:layout_height="88dp" android:layout_gravity="center" android:alpha="0.55" android:background="@null" android:enabled="false" android:textSize="56sp" android:text="@string/gimbal_home" android:textColor="#42BAFF" />
+                <TextView android:id="@+id/gimbal_up" style="@style/BoardDashboardButton" android:layout_width="42dp" android:layout_height="42dp" android:layout_gravity="top|center_horizontal" android:background="@drawable/board_gimbal_arrow_feedback" android:contentDescription="@string/gimbal_up_desc" android:textColor="#42BAFF" android:textSize="23sp" />
+                <TextView android:id="@+id/gimbal_down" style="@style/BoardDashboardButton" android:layout_width="42dp" android:layout_height="42dp" android:layout_gravity="bottom|center_horizontal" android:background="@drawable/board_gimbal_arrow_feedback" android:contentDescription="@string/gimbal_down_desc" android:textColor="#42BAFF" android:textSize="23sp" />
+                <TextView android:id="@+id/gimbal_left" style="@style/BoardDashboardButton" android:layout_width="42dp" android:layout_height="42dp" android:layout_gravity="start|center_vertical" android:background="@drawable/board_gimbal_arrow_feedback" android:contentDescription="@string/gimbal_left_desc" android:textColor="#42BAFF" android:textSize="23sp" />
+                <TextView android:id="@+id/gimbal_right" style="@style/BoardDashboardButton" android:layout_width="42dp" android:layout_height="42dp" android:layout_gravity="end|center_vertical" android:background="@drawable/board_gimbal_arrow_feedback" android:contentDescription="@string/gimbal_right_desc" android:textColor="#42BAFF" android:textSize="23sp" />
+            </FrameLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/gimbal_azimuth" android:textColor="#42BAFF" android:textSize="24sp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/gimbal_pitch" android:textColor="#9FB0BB" android:textSize="24sp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/gimbal_speed" android:textColor="#9FB0BB" android:textSize="24sp" />
+                <TextView android:id="@+id/gimbal_speed_modes" style="@style/BoardDashboardButton" android:layout_width="match_parent" android:layout_height="38dp" android:layout_marginTop="6dp" android:alpha="0.55" android:enabled="false" android:text="@string/gimbal_speed_modes" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="58dp" android:layout_marginTop="12dp">
+            <TextView android:id="@+id/gimbal_near" style="@style/BoardDashboardButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginEnd="4dp" android:layout_weight="1" android:text="@string/gimbal_near" />
+            <TextView android:id="@+id/gimbal_far" style="@style/BoardDashboardButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:text="@string/gimbal_far" />
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/gimbal_hold" android:textColor="#9FB0BB" android:textSize="24sp" />
+    </LinearLayout>
+</ScrollView>

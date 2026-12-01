@@ -1,0 +1,31 @@
+<resources>
+    <string name="board_album">Galleria</string>
+    <string name="board_brand">Videoscopio industriale</string>
+    <string name="board_counter_reset">Azzera distanza</string>
+    <string name="board_device">Stato dispositivo</string>
+    <string name="board_device_brightness">Luminosità schermo</string>
+    <string name="board_device_connections">Connessioni e periferiche</string>
+    <string name="board_device_counter">Contametri</string>
+    <string name="board_device_gimbal">Controllo orientamento</string>
+    <string name="board_device_language">Lingua</string>
+    <string name="board_device_media">Salvataggio media</string>
+    <string name="board_device_sound">Suono tasti</string>
+    <string name="board_device_time">Data e ora</string>
+    <string name="board_exit_fullscreen">Esci da schermo intero</string>
+    <string name="board_freeze">Blocca immagine</string>
+    <string name="board_fullscreen">Schermo intero</string>
+    <string name="board_gimbal">Orientamento e fuoco</string>
+    <string name="board_image">Regolazione immagine</string>
+    <string name="board_language_choose">Scegli la lingua</string>
+    <string name="board_language_close">Disattiva</string>
+    <string name="board_language_count">13 lingue</string>
+    <string name="board_language_save">Applica lingua</string>
+    <string name="board_live">Ispezione dal vivo</string>
+    <string name="board_photo">Scatta foto</string>
+    <string name="board_record">Video</string>
+    <string name="board_records">Registro ispezioni</string>
+    <string name="board_settings">Impostazioni dispositivo</string>
+    <string name="board_sticks">Due joystick touch</string>
+    <string name="board_time_close">Disattiva</string>
+    <string name="gimbal_home">Centra</string>
+</resources>

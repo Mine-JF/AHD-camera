@@ -1,0 +1,31 @@
+<resources>
+    <string name="board_album">Galerie</string>
+    <string name="board_brand">Endoscope industriel</string>
+    <string name="board_counter_reset">Remettre à zéro</string>
+    <string name="board_device">État de l’appareil</string>
+    <string name="board_device_brightness">Luminosité de l’écran</string>
+    <string name="board_device_connections">Connexions et périphériques</string>
+    <string name="board_device_counter">Compteur de distance</string>
+    <string name="board_device_gimbal">Commande d’orientation</string>
+    <string name="board_device_language">Langue</string>
+    <string name="board_device_media">Enregistrement des médias</string>
+    <string name="board_device_sound">Son des touches</string>
+    <string name="board_device_time">Date et heure</string>
+    <string name="board_exit_fullscreen">Quitter le plein écran</string>
+    <string name="board_freeze">Figer l’image</string>
+    <string name="board_fullscreen">Plein écran</string>
+    <string name="board_gimbal">Orientation et mise au point</string>
+    <string name="board_image">Réglage de l’image</string>
+    <string name="board_language_choose">Choisir la langue</string>
+    <string name="board_language_close">Désactivé</string>
+    <string name="board_language_count">13 langues</string>
+    <string name="board_language_save">Appliquer la langue</string>
+    <string name="board_live">Inspection en direct</string>
+    <string name="board_photo">Prendre une photo</string>
+    <string name="board_record">Vidéo</string>
+    <string name="board_records">Journal d’inspection</string>
+    <string name="board_settings">Paramètres de l’appareil</string>
+    <string name="board_sticks">Deux joysticks tactiles</string>
+    <string name="board_time_close">Désactivé</string>
+    <string name="gimbal_home">Centrer</string>
+</resources>

@@ -1,0 +1,8 @@
+<resources>
+    <string name="key_sound_separate">按键提示音与录像声音分开设置。</string>
+    <string name="key_sound_enable">开启按键音</string>
+    <string name="key_sound_volume">按键音量</string>
+    <string name="key_sound_percent">%1$d%%</string>
+    <string name="key_sound_test">试听按键音</string>
+    <string name="key_sound_output">通过 Android 系统音频输出播放，设置自动保存。</string>
+</resources>

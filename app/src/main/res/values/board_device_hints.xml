@@ -1,0 +1,13 @@
+<resources>
+    <string name="board_device_time_hint">Set date and time →</string>
+    <string name="board_device_language_hint">%1$s · 13 languages available</string>
+    <string name="board_device_gimbal_hint">Direction, speed and centering →</string>
+    <string name="board_device_counter_hint">Units, circumference, pulses and reset</string>
+    <string name="board_device_media_hint">Photo format / Video codec / Segment duration</string>
+    <string name="board_device_connections_hint">View Wi-Fi and connected peripherals</string>
+    <string name="board_device_storage_hint">View and manage removable storage</string>
+    <string name="board_device_sound_hint">Configure key feedback sounds</string>
+    <string name="board_device_signal_hint">Transmitter control · Not connected yet</string>
+    <string name="board_device_brightness_hint">Adjust the board display backlight</string>
+    <string name="board_device_about_line">About · Industrial videoscope · Dual touch joysticks</string>
+</resources>

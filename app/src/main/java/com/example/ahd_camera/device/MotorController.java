@@ -84,12 +84,14 @@ public final class MotorController {
 
     /** 设置全部补光灯：开启时固定发送10档（100%），关闭时发送全部灯关。 */
     public synchronized boolean setLightEnabled(boolean enabled) {
-        if (!start()) {
-            return false;
-        }
+        return setLightLevel(enabled ? LIGHT_MAX_BRIGHTNESS : 0);
+    }
+
+    public synchronized boolean setLightLevel(int level) {
+        if (!start()) return false;
+        int clamped = Math.max(0, Math.min(LIGHT_MAX_BRIGHTNESS, level));
         return V4l2CameraNative.sendMotorCommand(
-                enabled ? COMMAND_ALL_LIGHT_ON : COMMAND_ALL_LIGHT_OFF,
-                enabled ? LIGHT_MAX_BRIGHTNESS : 0);
+                clamped > 0 ? COMMAND_ALL_LIGHT_ON : COMMAND_ALL_LIGHT_OFF, clamped);
     }
 
     /** 页面离开时停止全部电机并关闭串口，防止云台或 VCM 持续通电。 */

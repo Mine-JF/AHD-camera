@@ -1,0 +1,3 @@
+<resources>
+    <dimen name="board_gimbal_dial_size">500dp</dimen>
+</resources>

@@ -1,17 +1,56 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/bg_language_panel" android:padding="16dp" android:orientation="vertical" android:clickable="true" android:elevation="20dp">
-<LinearLayout android:layout_width="match_parent" android:layout_height="44dp" android:gravity="center_vertical">
-<TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/gallery_overlay_title" android:textColor="#FFE194" android:textSize="24sp"/>
-<Button android:id="@+id/gallery_overlay_close" android:layout_width="80dp" android:layout_height="match_parent" android:text="@string/login_exit" android:textColor="#FFFFFF" android:background="@drawable/bg_language_row" android:focusableInTouchMode="true"/>
-</LinearLayout>
-<FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
-<FrameLayout android:id="@+id/gallery_overlay_browser" android:layout_width="match_parent" android:layout_height="match_parent">
-<androidx.recyclerview.widget.RecyclerView android:id="@+id/gallery_recycler_view" android:layout_width="match_parent" android:layout_height="match_parent"/>
-<TextView android:id="@+id/gallery_empty_text" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="@string/gallery_empty" android:textColor="#FFFFFF" android:textSize="24sp"/>
-</FrameLayout>
-<FrameLayout android:id="@+id/gallery_overlay_media" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#000000" android:visibility="gone">
-<ImageView android:id="@+id/gallery_overlay_image" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@string/gallery_overlay_title"/>
-<VideoView android:id="@+id/gallery_overlay_video" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_gravity="center" android:visibility="gone"/>
-</FrameLayout>
-</FrameLayout>
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#0C141B" android:orientation="vertical" android:padding="18dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="44dp" android:gravity="center_vertical">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/board_album" android:textColor="#EDF5F9" android:textSize="46sp" android:textStyle="bold" />
+    </LinearLayout>
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:id="@+id/gallery_overlay_browser" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:layout_marginBottom="14dp">
+                <RadioGroup android:id="@+id/gallery_media_tabs" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+                    <RadioButton android:id="@+id/gallery_tab_photos" style="@style/BoardAlbumButton" android:layout_width="wrap_content" android:background="@drawable/board_album_tab" android:button="@null" android:checked="true" android:text="@string/media_save_photos" />
+                    <RadioButton android:id="@+id/gallery_tab_videos" style="@style/BoardAlbumButton" android:layout_width="wrap_content" android:background="@drawable/board_album_tab" android:button="@null" android:text="@string/media_save_videos" />
+                </RadioGroup>
+                <Button android:id="@+id/gallery_media_settings" style="@style/BoardAlbumButton" android:layout_width="wrap_content" android:text="@string/board_device_media" />
+                <Button android:id="@+id/gallery_volume" style="@style/BoardAlbumButton" android:layout_width="wrap_content" android:text="@string/album_volume" android:layout_height="wrap_content" android:minHeight="56dp" android:paddingTop="10dp" android:paddingBottom="10dp" android:includeFontPadding="true" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@drawable/board_sticks_panel" android:orientation="vertical" android:padding="12dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginHorizontal="5dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="5dp" android:text="@string/album_date_start" android:textColor="#EDF5F9" android:textSize="26sp" />
+                        <Button android:id="@+id/gallery_date_start" style="@style/BoardAlbumButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="0dp" android:background="@drawable/board_time_field" android:drawableEnd="@drawable/ic_board_time_calendar" android:gravity="start|center_vertical" android:paddingHorizontal="12dp" android:text="@string/album_date_start" android:minHeight="56dp" android:paddingTop="10dp" android:paddingBottom="10dp" android:includeFontPadding="true" android:textSize="28sp" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginHorizontal="5dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="5dp" android:text="@string/album_date_end" android:textColor="#EDF5F9" android:textSize="26sp" />
+                        <Button android:id="@+id/gallery_date_end" style="@style/BoardAlbumButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="0dp" android:background="@drawable/board_time_field" android:drawableEnd="@drawable/ic_board_time_calendar" android:gravity="start|center_vertical" android:paddingHorizontal="12dp" android:text="@string/album_date_end" android:minHeight="56dp" android:paddingTop="10dp" android:paddingBottom="10dp" android:includeFontPadding="true" android:textSize="28sp" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginHorizontal="5dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="5dp" android:text="@string/album_min" android:textColor="#EDF5F9" android:textSize="26sp" />
+                        <EditText android:id="@+id/gallery_min" android:layout_width="match_parent" android:layout_height="44dp" android:layout_marginHorizontal="0dp" android:background="@drawable/board_time_field" android:gravity="start|center_vertical" android:inputType="numberDecimal" android:paddingHorizontal="12dp" android:singleLine="true" android:textColor="#EDF5F9" android:textColorHint="#9FB0BB" android:textSize="28sp" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginHorizontal="5dp" android:layout_weight="1" android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="5dp" android:text="@string/album_max" android:textColor="#EDF5F9" android:textSize="26sp" />
+                        <EditText android:id="@+id/gallery_max" android:layout_width="match_parent" android:layout_height="44dp" android:layout_marginHorizontal="0dp" android:background="@drawable/board_time_field" android:gravity="start|center_vertical" android:inputType="numberDecimal" android:paddingHorizontal="12dp" android:singleLine="true" android:textColor="#EDF5F9" android:textColorHint="#9FB0BB" android:textSize="28sp" />
+                    </LinearLayout>
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:gravity="bottom">
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginHorizontal="5dp" android:layout_weight="2" android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="5dp" android:text="@string/album_name" android:textColor="#EDF5F9" android:textSize="26sp" />
+                        <EditText android:id="@+id/gallery_name" android:layout_width="match_parent" android:layout_height="44dp" android:layout_marginHorizontal="0dp" android:background="@drawable/board_time_field" android:gravity="start|center_vertical" android:hint="@string/album_name" android:inputType="text" android:paddingHorizontal="12dp" android:singleLine="true" android:textColor="#EDF5F9" android:textColorHint="#9FB0BB" android:textSize="28sp" />
+                    </LinearLayout>
+                    <Button android:id="@+id/gallery_search" style="@style/BoardAlbumButton" android:layout_width="0dp" android:layout_weight="1" android:text="@string/album_search" />
+                    <Button android:id="@+id/gallery_reset" style="@style/BoardAlbumButton" android:layout_width="0dp" android:layout_weight="1" android:text="@string/album_reset" />
+                </LinearLayout>
+            </LinearLayout>
+            <TextView android:id="@+id/gallery_result_type" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textColor="#EDF5F9" android:textSize="24sp" />
+            <TextView android:id="@+id/gallery_result_count" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:paddingVertical="6dp" android:textColor="#B3C8D4" android:textSize="24sp" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/gallery_recycler_view" android:layout_width="match_parent" android:layout_height="match_parent" />
+                <TextView android:id="@+id/gallery_empty_text" android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="8dp" android:textColor="#EDF5F9" android:textSize="30sp" />
+            </FrameLayout>
+        </LinearLayout>
+        <FrameLayout android:id="@+id/gallery_overlay_media" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#000000" android:visibility="gone">
+            <ImageView android:id="@+id/gallery_overlay_image" android:layout_width="match_parent" android:layout_height="match_parent" android:contentDescription="@string/gallery_overlay_title" android:scaleType="fitCenter" />
+            <VideoView android:id="@+id/gallery_overlay_video" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_gravity="center" android:visibility="gone" />
+        </FrameLayout>
+    </FrameLayout>
 </LinearLayout>

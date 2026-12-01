@@ -1,0 +1,15 @@
+<resources>
+<string name="counter_unit">Distance unit</string>
+<string name="counter_method">Counter type</string>
+<string name="counter_encoder">Encoder</string>
+<string name="counter_direction">Count direction</string>
+<string name="counter_forward">Feed + / retract −</string>
+<string name="counter_reverse">Feed − / retract +</string>
+<string name="counter_pulses">Pulses per turn</string>
+<string name="counter_per_pulse">Per pulse: %1$.3f mm</string>
+<string name="counter_invalid_pulses">Enter 1–1,000,000 pulses per turn</string>
+<string name="counter_preview_note">Parameters are saved locally. Direction and pulse settings do not change live readings.</string>
+<string name="counter_save">Save counter settings</string>
+<string name="counter_meters">Metric · Metres (m)</string>
+<string name="counter_feet">Imperial · Feet (ft)</string>
+</resources>

@@ -1,0 +1,19 @@
+<resources>
+<string name="record_name">任务名称</string>
+<string name="record_target">检测对象</string>
+<string name="record_media">关联影像</string>
+<string name="record_notes">人工观察记录</string>
+<string name="record_new">新建检测任务</string>
+<string name="record_edit">编辑检测备注</string>
+<string name="record_export">导出报告</string>
+<string name="record_history">历史任务</string>
+<string name="record_empty">尚未新建任务</string>
+<string name="record_none">—</string>
+<string name="record_no_media">未关联影像</string>
+<string name="record_tip">记录由人工输入，不自动识别缺陷或测量尺寸。</string>
+<string name="record_task">检测任务 / %1$s</string>
+<string name="record_name_required">请输入任务名称</string>
+<string name="record_saved">报告已导出</string>
+<string name="record_failed">报告导出失败</string>
+<string name="record_save_failed">任务保存失败</string>
+</resources>

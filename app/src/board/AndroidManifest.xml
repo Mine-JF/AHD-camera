@@ -3,8 +3,9 @@
     android:sharedUserId="android.uid.system">
     <uses-permission android:name="android.permission.SET_TIME" />
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
+    <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <application>
-        <activity android:name=".Camera_view">
+        <activity android:name=".Camera_view" android:theme="@style/Theme.AHD_Camera.BoardLaunch">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

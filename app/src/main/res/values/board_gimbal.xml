@@ -1,0 +1,20 @@
+<resources>
+    <string name="gimbal_control">Gimbal control</string>
+    <string name="gimbal_up">↑</string>
+    <string name="gimbal_down">↓</string>
+    <string name="gimbal_left">←</string>
+    <string name="gimbal_right">→</string>
+    <string name="gimbal_up_desc">Move up</string>
+    <string name="gimbal_down_desc">Move down</string>
+    <string name="gimbal_left_desc">Move left</string>
+    <string name="gimbal_right_desc">Move right</string>
+    <string name="gimbal_home">Center</string>
+    <string name="gimbal_azimuth">Azimuth —</string>
+    <string name="gimbal_pitch">Pitch —</string>
+    <string name="gimbal_speed">Speed —</string>
+    <string name="gimbal_speed_modes">Low / Medium / High</string>
+    <string name="gimbal_near">Near −</string>
+    <string name="gimbal_far">Far +</string>
+    <string name="gimbal_hold">Hold to adjust · Release to stop</string>
+    <string name="gimbal_note">Angle, centering and speed require hardware support.</string>
+</resources>

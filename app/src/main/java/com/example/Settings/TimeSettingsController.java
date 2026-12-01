@@ -16,14 +16,19 @@ import java.util.Locale;
 /** Edits a draft; only Save changes the board clock. */
 public class TimeSettingsController implements SettingsContentController {
     private final Calendar draft = Calendar.getInstance();
-    private final int[] ids = {R.id.time_year, R.id.time_month, R.id.time_day,
-            R.id.time_hour, R.id.time_minute, R.id.time_second};
-    private final int[] fields = {Calendar.YEAR, Calendar.MONTH, Calendar.DAY_OF_MONTH,
-            Calendar.HOUR_OF_DAY, Calendar.MINUTE, Calendar.SECOND};
     private final String[] patterns = {"yyyy/MM/dd", "MM/dd/yyyy", "dd/MM/yyyy"};
     private View root;
+    private final Runnable closePage;
+
+    public TimeSettingsController() {
+        this(null);
+    }
+
+    public TimeSettingsController(Runnable closePage) {
+        this.closePage = closePage;
+    }
     private int formatIndex;
-    private int editingIndex = -1;
+    private android.widget.PopupWindow picker;
     private boolean autoTime;
     private final android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
     private boolean active;
@@ -63,22 +68,14 @@ public class TimeSettingsController implements SettingsContentController {
         for (int i = 0; i < patterns.length; i++) {
             if (patterns[i].equals(pattern)) formatIndex = i;
         }
-        for (int i = 0; i < ids.length; i++) {
-            final int index = i;
-            view.findViewById(ids[i]).setOnClickListener(v -> {
-                setEditing(editingIndex == index ? -1 : index);
-            });
-            view.findViewById(ids[i]).setOnFocusChangeListener((v, focused) -> {
-                if (!focused && editingIndex == index) setEditing(-1);
-            });
-        }
-        view.findViewById(R.id.time_date_format).setOnClickListener(v -> {
-            formatIndex = (formatIndex + 1) % patterns.length;
-            refresh();
-        });
+        view.findViewById(R.id.time_pick_date).setOnClickListener(v -> openDatePicker());
+        view.findViewById(R.id.time_pick_clock).setOnClickListener(v -> openTimePicker());
         view.findViewById(R.id.time_save).setOnClickListener(v -> save());
+        view.findViewById(R.id.time_close).setOnClickListener(v -> {
+            if (closePage != null) closePage.run();
+            else if (view.getContext() instanceof Activity) ((Activity) view.getContext()).onBackPressed();
+        });
         view.findViewById(R.id.time_auto_network).setOnClickListener(v -> {
-            setEditing(-1);
             autoTime = !autoTime;
             draft.setTimeInMillis(System.currentTimeMillis());
             refresh();
@@ -95,56 +92,124 @@ public class TimeSettingsController implements SettingsContentController {
     @Override public void onHide() {
         active = false;
         handler.removeCallbacks(ticker);
-        setEditing(-1);
+        if (picker != null) picker.dismiss();
     }
 
     public boolean handleRemoteCommand(String command) {
-        if (editingIndex < 0) return false;
+        if (picker == null || !picker.isShowing()) return false;
         if ("BACK".equals(command) || "BACK_LONG".equals(command)) {
-            setEditing(-1);
+            picker.dismiss();
             return true;
         }
-        if ("UP_DOWN".equals(command) || "DOWN_DOWN".equals(command)) {
-            adjust(editingIndex, "UP_DOWN".equals(command) ? 1 : -1);
-            return true;
-        }
-        if ("LEFT_DOWN".equals(command) || "RIGHT_DOWN".equals(command)
-                || "HOME".equals(command)) setEditing(-1);
         return false;
     }
 
-    private void setEditing(int index) {
-        if (autoTime) index = -1;
-        editingIndex = index;
-        for (int i = 0; i < ids.length; i++) {
-            root.findViewById(ids[i]).setActivated(i == index);
-        }
+    private void openDatePicker() {
+        if (picker != null) return;
+        View anchor = root.findViewById(R.id.time_pick_date);
+        View panel = inflateDropdown(R.layout.view_album_date_dropdown);
+        android.widget.CalendarView calendar = panel.findViewById(R.id.album_dropdown_calendar);
+        Calendar bound = Calendar.getInstance(draft.getTimeZone());
+        bound.clear();
+        bound.set(1970, Calendar.JANUARY, 1);
+        calendar.setMinDate(bound.getTimeInMillis());
+        bound.set(2099, Calendar.DECEMBER, 31);
+        calendar.setMaxDate(bound.getTimeInMillis());
+        calendar.setDate(Math.max(calendar.getMinDate(), Math.min(calendar.getMaxDate(),
+                draft.getTimeInMillis())), false, true);
+        android.widget.PopupWindow popup = createPicker(anchor, panel);
+        calendar.setOnDateChangeListener((view, year, month, day) -> {
+            applyDraftDate(year, month, day);
+            popup.dismiss();
+        });
+        Button cancel = panel.findViewById(R.id.album_date_clear);
+        cancel.setText(android.R.string.cancel);
+        cancel.setOnClickListener(v -> popup.dismiss());
+        panel.findViewById(R.id.album_date_today).setOnClickListener(v -> {
+            Calendar today = Calendar.getInstance(draft.getTimeZone());
+            int year = today.get(Calendar.YEAR);
+            if (year >= 1970 && year <= 2099) {
+                applyDraftDate(year, today.get(Calendar.MONTH), today.get(Calendar.DAY_OF_MONTH));
+            }
+            popup.dismiss();
+        });
+        popup.showAsDropDown(anchor);
     }
 
-    private void adjust(int index, int delta) {
-        long previous = draft.getTimeInMillis();
-        draft.add(fields[index], delta);
-        if (draft.get(Calendar.YEAR) < 1970 || draft.get(Calendar.YEAR) > 2099) {
-            draft.setTimeInMillis(previous);
-        }
+    private void applyDraftDate(int year, int month, int day) {
+        autoTime = false;
+        draft.set(year, month, day);
         refresh();
     }
 
+    private void openTimePicker() {
+        if (picker != null) return;
+        View anchor = root.findViewById(R.id.time_pick_clock);
+        View panel = inflateDropdown(R.layout.view_board_clock_dropdown);
+        android.widget.TimePicker clock = panel.findViewById(R.id.board_dropdown_clock);
+        clock.setIs24HourView(true);
+        clock.setHour(draft.get(Calendar.HOUR_OF_DAY));
+        clock.setMinute(draft.get(Calendar.MINUTE));
+        android.widget.PopupWindow popup = createPicker(anchor, panel);
+        panel.findViewById(R.id.board_clock_cancel).setOnClickListener(v -> popup.dismiss());
+        panel.findViewById(R.id.board_clock_ok).setOnClickListener(v -> {
+            clock.clearFocus();
+            autoTime = false;
+            draft.set(Calendar.HOUR_OF_DAY, clock.getHour());
+            draft.set(Calendar.MINUTE, clock.getMinute());
+            draft.set(Calendar.SECOND, 0);
+            refresh();
+            popup.dismiss();
+        });
+        popup.showAsDropDown(anchor);
+    }
+
+    private View inflateDropdown(int layout) {
+        android.view.ContextThemeWrapper theme = new android.view.ContextThemeWrapper(
+                root.getContext(), android.R.style.Theme_Material_NoActionBar);
+        return android.view.LayoutInflater.from(theme).inflate(layout, null);
+    }
+
+    private android.widget.PopupWindow createPicker(View anchor, View panel) {
+        float density = root.getResources().getDisplayMetrics().density;
+        int width = Math.max(Math.round(294 * density), Math.min(anchor.getWidth(), Math.round(340 * density)));
+        android.widget.PopupWindow popup = new android.widget.PopupWindow(panel, width,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        popup.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+        popup.setOutsideTouchable(true);
+        popup.setInputMethodMode(android.widget.PopupWindow.INPUT_METHOD_NOT_NEEDED);
+        popup.setElevation(8 * density);
+        popup.setOnDismissListener(() -> {
+            if (picker == popup) picker = null;
+            if (active && anchor.isShown()) anchor.requestFocus();
+        });
+        picker = popup;
+        return popup;
+    }
+
     private void refresh() {
-        int[] values = {draft.get(Calendar.YEAR), draft.get(Calendar.MONTH) + 1,
-                draft.get(Calendar.DAY_OF_MONTH), draft.get(Calendar.HOUR_OF_DAY),
-                draft.get(Calendar.MINUTE), draft.get(Calendar.SECOND)};
-        for (int i = 0; i < ids.length; i++) {
-            root.findViewById(ids[i]).setEnabled(!autoTime);
-            root.findViewById(ids[i]).setAlpha(autoTime ? 0.5f : 1f);
-            ((Button) root.findViewById(ids[i])).setText(String.format(Locale.US,
-                    i == 0 ? "%04d" : "%02d", values[i]));
-        }
-        String[] labels = root.getResources().getStringArray(R.array.time_date_formats);
-        ((Button) root.findViewById(R.id.time_date_format)).setText(labels[formatIndex] + "  ↻");
+        android.widget.TextView mode = root.findViewById(R.id.time_current_mode);
+        mode.setText(autoTime ? R.string.board_time_mode_auto : R.string.board_time_mode_manual);
+        java.util.TimeZone zone = draft.getTimeZone();
+        int offsetMinutes = zone.getOffset(draft.getTimeInMillis()) / 60_000;
+        int magnitude = Math.abs(offsetMinutes);
+        String utcOffset = String.format(Locale.ROOT, "%s%02d:%02d",
+                offsetMinutes < 0 ? "-" : "+", magnitude / 60, magnitude % 60);
+        Locale locale = root.getResources().getConfiguration().getLocales().get(0);
+        String zoneName = zone.getDisplayName(zone.inDaylightTime(draft.getTime()), java.util.TimeZone.LONG, locale);
+        android.widget.TextView zoneView = root.findViewById(R.id.time_zone_summary);
+        zoneView.setText(root.getContext().getString(R.string.board_time_zone, zoneName, utcOffset));
+        ((Button) root.findViewById(R.id.time_pick_date)).setText(formatDraft(patterns[formatIndex]));
+        ((Button) root.findViewById(R.id.time_pick_clock)).setText(formatDraft("HH:mm:ss"));
         Button autoButton = root.findViewById(R.id.time_auto_network);
         autoButton.setText(autoTime ? R.string.time_auto_on : R.string.time_auto_off);
         autoButton.setActivated(autoTime);
+    }
+
+    private String formatDraft(String pattern) {
+        java.text.SimpleDateFormat format = new java.text.SimpleDateFormat(pattern, Locale.ROOT);
+        format.setTimeZone(draft.getTimeZone());
+        return format.format(draft.getTime());
     }
 
     private void save() {

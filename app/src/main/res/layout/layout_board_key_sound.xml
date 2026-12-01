@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="14dp">
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:focusable="false">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="8dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/board_device_sound" android:textSize="44sp" android:textStyle="bold" android:textColor="#EDF5F9" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="@string/key_sound_separate" android:textColor="#B3C8D4" android:textSize="24sp" />
+            <CheckBox android:id="@+id/board_key_sound_enabled" android:layout_width="wrap_content" android:layout_height="44dp" android:text="@string/key_sound_enable" android:buttonTint="#42BAFF" android:textColor="#EDF5F9" android:textSize="24sp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="46dp" android:gravity="center_vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/key_sound_volume" android:textColor="#EDF5F9" android:textSize="24sp" />
+                <SeekBar android:id="@+id/board_key_sound_volume" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginHorizontal="8dp" android:max="100" android:contentDescription="@string/key_sound_volume" android:progressTint="#42BAFF" android:thumbTint="#42BAFF" />
+                <TextView android:id="@+id/board_key_sound_percent" android:layout_width="52dp" android:layout_height="wrap_content" android:gravity="end" android:textColor="#EDF5F9" android:textSize="24sp" />
+            </LinearLayout>
+            <Button android:id="@+id/board_key_sound_test" style="@style/BoardAlbumButton" android:layout_width="wrap_content" android:text="@string/key_sound_test" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="@string/key_sound_output" android:textColor="#9FB0BB" android:textSize="24sp" />
+        </LinearLayout>
+    </ScrollView>
+    <Button android:id="@+id/board_key_sound_close" style="@style/BoardAlbumButton" android:layout_width="wrap_content" android:layout_gravity="end" android:text="@string/board_time_close" />
+</LinearLayout>

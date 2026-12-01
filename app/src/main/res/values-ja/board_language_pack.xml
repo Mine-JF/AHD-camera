@@ -1,0 +1,31 @@
+<resources>
+    <string name="board_album">メディア一覧</string>
+    <string name="board_brand">工業用内視鏡</string>
+    <string name="board_counter_reset">距離をゼロにする</string>
+    <string name="board_device">機器状態</string>
+    <string name="board_device_brightness">画面の明るさ</string>
+    <string name="board_device_connections">接続・周辺機器</string>
+    <string name="board_device_counter">距離カウンター設定</string>
+    <string name="board_device_gimbal">雲台操作</string>
+    <string name="board_device_language">言語</string>
+    <string name="board_device_media">メディア保存設定</string>
+    <string name="board_device_sound">キー音設定</string>
+    <string name="board_device_time">日付と時刻</string>
+    <string name="board_exit_fullscreen">全画面終了</string>
+    <string name="board_freeze">画像停止</string>
+    <string name="board_fullscreen">全画面</string>
+    <string name="board_gimbal">雲台・フォーカス</string>
+    <string name="board_image">画像調整</string>
+    <string name="board_language_choose">表示言語を選択</string>
+    <string name="board_language_close">オフ</string>
+    <string name="board_language_count">13言語</string>
+    <string name="board_language_save">言語を適用</string>
+    <string name="board_live">ライブ検査</string>
+    <string name="board_photo">撮影</string>
+    <string name="board_record">動画</string>
+    <string name="board_records">検査記録</string>
+    <string name="board_settings">機器設定</string>
+    <string name="board_sticks">タッチ式デュアルスティック</string>
+    <string name="board_time_close">オフ</string>
+    <string name="gimbal_home">中央へ戻す</string>
+</resources>

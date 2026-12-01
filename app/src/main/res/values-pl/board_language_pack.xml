@@ -1,0 +1,31 @@
+<resources>
+    <string name="board_album">Galeria</string>
+    <string name="board_brand">Endoskop przemysłowy</string>
+    <string name="board_counter_reset">Wyzeruj licznik</string>
+    <string name="board_device">Stan urządzenia</string>
+    <string name="board_device_brightness">Jasność ekranu</string>
+    <string name="board_device_connections">Połączenia i urządzenia</string>
+    <string name="board_device_counter">Licznik odległości</string>
+    <string name="board_device_gimbal">Sterowanie obrotem</string>
+    <string name="board_device_language">Język</string>
+    <string name="board_device_media">Zapis multimediów</string>
+    <string name="board_device_sound">Dźwięk klawiszy</string>
+    <string name="board_device_time">Data i godzina</string>
+    <string name="board_exit_fullscreen">Wyjdź z pełnego ekranu</string>
+    <string name="board_freeze">Zatrzymaj obraz</string>
+    <string name="board_fullscreen">Pełny ekran</string>
+    <string name="board_gimbal">Obrót i ostrość</string>
+    <string name="board_image">Ustawienia obrazu</string>
+    <string name="board_language_choose">Wybierz język interfejsu</string>
+    <string name="board_language_close">Wyłącz</string>
+    <string name="board_language_count">13 języków</string>
+    <string name="board_language_save">Zastosuj język</string>
+    <string name="board_live">Inspekcja na żywo</string>
+    <string name="board_photo">Zrób zdjęcie</string>
+    <string name="board_record">Wideo</string>
+    <string name="board_records">Rejestr inspekcji</string>
+    <string name="board_settings">Ustawienia urządzenia</string>
+    <string name="board_sticks">Dwa joysticki dotykowe</string>
+    <string name="board_time_close">Wyłącz</string>
+    <string name="gimbal_home">Wyśrodkuj</string>
+</resources>

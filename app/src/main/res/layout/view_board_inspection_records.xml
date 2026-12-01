@@ -1,0 +1,32 @@
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:padding="10dp">
+    <TextView android:layout_width="match_parent" android:layout_height="64dp" android:gravity="center_vertical" android:text="@string/board_records" android:textColor="#EDF5F9" android:textSize="44sp" android:textStyle="bold" />
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/board_sticks_panel">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+            <TextView android:id="@+id/record_heading" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#EDF5F9" android:textSize="36sp" android:textStyle="bold" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/record_name" android:textColor="#9FB0BB" android:textSize="30sp" />
+                <TextView android:id="@+id/record_name_value" android:layout_width="0dp" android:layout_weight="3" android:layout_height="wrap_content" android:textColor="#EDF5F9" android:textSize="34sp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/record_target" android:textColor="#9FB0BB" android:textSize="30sp" />
+                <TextView android:id="@+id/record_target_value" android:layout_width="0dp" android:layout_weight="3" android:layout_height="wrap_content" android:textColor="#EDF5F9" android:textSize="34sp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/record_media" android:textColor="#9FB0BB" android:textSize="30sp" />
+                <TextView android:id="@+id/record_media_value" android:layout_width="0dp" android:layout_weight="3" android:layout_height="wrap_content" android:textColor="#EDF5F9" android:textSize="34sp" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp">
+                <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/record_notes" android:textColor="#9FB0BB" android:textSize="30sp" />
+                <TextView android:id="@+id/record_notes_value" android:layout_width="0dp" android:layout_weight="3" android:layout_height="wrap_content" android:textColor="#EDF5F9" android:textSize="34sp" />
+            </LinearLayout>
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="@string/record_tip" android:textColor="#9FB0BB" android:textSize="24sp" />
+        </LinearLayout>
+    </ScrollView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="58dp" android:layout_marginTop="8dp">
+        <TextView android:id="@+id/record_new" style="@style/BoardDashboardButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:background="@drawable/board_photo_primary" android:text="@string/record_new" />
+        <TextView android:id="@+id/record_edit" style="@style/BoardDashboardButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:background="@drawable/board_device_tile" android:text="@string/record_edit" />
+        <TextView android:id="@+id/record_export" style="@style/BoardDashboardButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:background="@drawable/board_device_tile" android:text="@string/record_export" />
+        <TextView android:id="@+id/record_history" style="@style/BoardDashboardButton" android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent" android:layout_marginEnd="5dp" android:background="@drawable/board_device_tile" android:text="@string/record_history" />
+    </LinearLayout>
+</LinearLayout>

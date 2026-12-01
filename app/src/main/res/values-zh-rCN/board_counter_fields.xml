@@ -1,0 +1,15 @@
+<resources>
+<string name="counter_unit">计米单位</string>
+<string name="counter_method">计米方式</string>
+<string name="counter_encoder">编码器</string>
+<string name="counter_direction">计数方向</string>
+<string name="counter_forward">送入增加、回收减少</string>
+<string name="counter_reverse">送入减少、回收增加</string>
+<string name="counter_pulses">脉冲设置（脉冲/转）</string>
+<string name="counter_per_pulse">每脉冲对应 %1$.3f mm</string>
+<string name="counter_invalid_pulses">请输入 1–1000000 的每转脉冲数</string>
+<string name="counter_preview_note">参数保存在本机；方向和脉冲配置暂不改变实时计米。</string>
+<string name="counter_save">保存计米设置</string>
+<string name="counter_meters">公制 · 米（m）</string>
+<string name="counter_feet">英制 · 英尺（ft）</string>
+</resources>

@@ -1,0 +1,31 @@
+<resources>
+    <string name="board_album">Galerij</string>
+    <string name="board_brand">Industriële endoscoop</string>
+    <string name="board_counter_reset">Afstand nulstellen</string>
+    <string name="board_device">Apparaatstatus</string>
+    <string name="board_device_brightness">Schermhelderheid</string>
+    <string name="board_device_connections">Verbindingen en randapparatuur</string>
+    <string name="board_device_counter">Meterteller</string>
+    <string name="board_device_gimbal">Draaibediening</string>
+    <string name="board_device_language">Taal</string>
+    <string name="board_device_media">Media-opslag</string>
+    <string name="board_device_sound">Toetsgeluid</string>
+    <string name="board_device_time">Datum en tijd</string>
+    <string name="board_exit_fullscreen">Volledig scherm sluiten</string>
+    <string name="board_freeze">Beeld stilzetten</string>
+    <string name="board_fullscreen">Volledig scherm</string>
+    <string name="board_gimbal">Draaien en scherpstellen</string>
+    <string name="board_image">Beeldinstellingen</string>
+    <string name="board_language_choose">Interfacetaal kiezen</string>
+    <string name="board_language_close">Uit</string>
+    <string name="board_language_count">13 talen</string>
+    <string name="board_language_save">Taal toepassen</string>
+    <string name="board_live">Live inspectie</string>
+    <string name="board_photo">Foto maken</string>
+    <string name="board_record">Video</string>
+    <string name="board_records">Inspectielogboek</string>
+    <string name="board_settings">Apparaatinstellingen</string>
+    <string name="board_sticks">Dubbele touchjoysticks</string>
+    <string name="board_time_close">Uit</string>
+    <string name="gimbal_home">Centreren</string>
+</resources>

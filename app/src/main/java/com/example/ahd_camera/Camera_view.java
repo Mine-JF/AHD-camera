@@ -73,6 +73,11 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
     private FrameLayout leftCameraContainer;
     private FrameLayout rightCameraContainer;
     private TextView statusText;
+    private static final long LAUNCH_COUNTDOWN_MS = 3_000L;
+    private View launchCover;
+    private TextView launchEnterButton;
+    private long launchDeadlineMs;
+
     private View cameraContainer;
     private View cameraHudView;
     private View cameraHudTopBar;
@@ -93,6 +98,7 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
                     () -> { if (galleryOverlay != null) galleryOverlay.handleCommand("HOME"); });
     private String lastUiLocales = "";
     private SettingsOverlayController settingsOverlay;
+    private com.example.ahd_camera.device.BoardKeySound boardKeySound;
     private boolean restoreSettingsOverlay;
     private volatile boolean remoteMotorEnabled;
     private DistanceCounterController distanceCounterController;
@@ -113,6 +119,30 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
     private volatile boolean lightEnabled;
     // VCM 没有位置反馈；该值仅表示当前页面已成功发送的 PWM 档位。
     private int focusLevel;
+    private boolean gimbalPage;
+    private boolean imagePage;
+    private int illuminationLevel;
+    private int imageBrightness = 50, imageContrast = 50, digitalExposure = 20;
+    private boolean deviceStatusPage;
+    private boolean inspectionRecordsPage;
+    private InspectionRecordsController inspectionRecords;
+    private int deviceStatusDetails;
+    private boolean deviceDetailsFromSettings;
+    private boolean mediaSettingsOverStorage;
+    private View activeDashboardDirection;
+    private int dashboardDirectionCommand;
+    private View activeDashboardFocus;
+    private final Runnable dashboardDirectionLease = new Runnable() {
+        @Override public void run() {
+            if (activeDashboardDirection == null) return;
+            if (!remoteMotorEnabled || !gimbalPage || remoteMenuOpen || galleryOpen || !hasWindowFocus()) {
+                stopDashboardControls();
+                return;
+            }
+            remoteMotorSafety.keepAlive(dashboardDirectionCommand);
+            mainHandler.postDelayed(this, 200L);
+        }
+    };
     private int focusAdjustDelta;
     private int activeFocusKeyCode = KeyEvent.KEYCODE_UNKNOWN;
     private final StringBuilder directInputText = new StringBuilder();
@@ -125,6 +155,7 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
         @Override
         public void run() {
             hudController.refresh();
+            refreshDeviceStatus();
             mainHandler.postDelayed(this, 1000);
         }
     };
@@ -189,32 +220,33 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
         Utils.prepareFullscreenWindow(getWindow());
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_camera_view);
+        if (savedInstanceState == null) {
+            android.view.ViewStub coverStub = findViewById(R.id.board_launch_stub);
+            launchCover = coverStub.inflate();
+            launchEnterButton = launchCover.findViewById(R.id.board_launch_enter);
+            launchEnterButton.setText(getString(R.string.board_launch_enter_countdown, 3));
+            launchEnterButton.setOnClickListener(view -> enterWorkbench());
+        }
+        inspectionRecords = new InspectionRecordsController(this);
+        inspectionRecords.bind(findViewById(R.id.dashboard_records));
+        bindBoardDashboard();
+        setDashboardFullscreen(false);
         lastUiLocales = getResources().getConfiguration().getLocales().toLanguageTags();
         View overlayView = findViewById(R.id.camera_settings_overlay);
-        settingsOverlay = new SettingsOverlayController(this, overlayView);
+        boardKeySound = new com.example.ahd_camera.device.BoardKeySound(this);
+        settingsOverlay = new SettingsOverlayController(this, overlayView, () -> selectGimbalPage(true), this::resetDistanceFromSettings, this::openDetailsFromSettings, boardKeySound);
         View galleryView = findViewById(R.id.camera_gallery_overlay);
         galleryOverlay = new com.example.ahd_camera.media.GalleryOverlayController(this,
                 galleryView, () -> {
                     galleryOpen = false;
+                    updateDashboardPageVisibility();
                     galleryOkHandler.cancel();
                     ((BoardRemoteApplication) getApplication())
                             .setCameraSettingsOverlayVisible(this, remoteMenuOpen);
                     focusHardwareKeyboardEditor();
-                });
+                }, this::openMediaSettingsOverStorage);
         restoreSettingsOverlay = savedInstanceState != null
                 && savedInstanceState.getBoolean("settings_overlay_open", false);
-        View root = findViewById(R.id.main);
-        root.post(() -> {
-            FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) overlayView.getLayoutParams();
-            params.width = Math.round(root.getWidth() * 0.70f);
-            params.height = Math.round(root.getHeight() * 0.76f);
-            params.gravity = Gravity.CENTER;
-            overlayView.setLayoutParams(params);
-            FrameLayout.LayoutParams galleryParams = new FrameLayout.LayoutParams(
-                    Math.round(root.getWidth() * 0.78f), Math.round(root.getHeight() * 0.80f),
-                    Gravity.CENTER);
-            galleryView.setLayoutParams(galleryParams);
-        });
         nativeBackendAvailable = V4l2CameraNative.isAvailable();
         nativeBackendSummary = V4l2CameraNative.getAvailabilitySummary();
         android.util.Log.d(TAG, "onCreate: nativeBackendAvailable=" + nativeBackendAvailable
@@ -264,9 +296,13 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
     @Override
     protected void onResume() {
         super.onResume();
+        settingsOverlay.syncBrightness();
         ((BoardRemoteApplication) getApplication()).bindActivity(this);
         android.util.Log.d(TAG, "onResume: start camera flow");
         Utils.hideSystemUI(getWindow());
+        if (launchCover != null) {
+            launchCover.post(launchCountdown);
+        }
         // Settings can change the display unit while this Activity is paused.
         hudController.refresh();
         focusHardwareKeyboardEditor();
@@ -298,9 +334,45 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
         }
     }
 
+    private final Runnable launchCountdown = this::updateLaunchCountdown;
+
+    private void updateLaunchCountdown() {
+        View cover = launchCover;
+        if (cover == null) return;
+
+        long now = SystemClock.uptimeMillis();
+        if (launchDeadlineMs == 0L) launchDeadlineMs = now + LAUNCH_COUNTDOWN_MS;
+        long remainingMs = launchDeadlineMs - now;
+        if (remainingMs <= 0L) {
+            enterWorkbench();
+            return;
+        }
+        int seconds = (int) ((remainingMs + 999L) / 1_000L);
+        launchEnterButton.setText(getString(R.string.board_launch_enter_countdown, seconds));
+        cover.postDelayed(launchCountdown, remainingMs - (seconds - 1L) * 1_000L);
+    }
+
+    private void enterWorkbench() {
+        hideLaunchCover();
+        focusHardwareKeyboardEditor();
+    }
+
+    private void hideLaunchCover() {
+        View cover = launchCover;
+        if (cover == null) return;
+        launchCover = null;
+        cover.removeCallbacks(launchCountdown);
+        launchEnterButton = null;
+        launchDeadlineMs = 0L;
+        cover.setVisibility(View.GONE);
+    }
+
     // 页面离开前台时释放摄像头，避免资源占用和重复打开。
     @Override
     protected void onPause() {
+        settingsOverlay.flushBrightness();
+        stopDashboardControls();
+        hideLaunchCover();
         if (galleryOverlay != null) galleryOverlay.hide();
         android.util.Log.d(TAG, "onPause: release camera resources");
         remoteMotorEnabled = false;
@@ -334,18 +406,19 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
     protected void onDestroy() {
         if (galleryOverlay != null) galleryOverlay.release();
         settingsOverlay.hide();
+        boardKeySound.close();
         remoteMotorSafety.shutdown();
         super.onDestroy();
     }
 
     @Override
     protected void onSaveInstanceState(Bundle outState) {
-        outState.putBoolean("settings_overlay_open", remoteMenuOpen);
+        outState.putBoolean("settings_overlay_open", remoteMenuOpen && !mediaSettingsOverStorage);
         super.onSaveInstanceState(outState);
     }
 
     public void handleRemoteCommand(String command) {
-        if (galleryOpen && !"MIC".equals(command) && !"STOP_ALL".equals(command)) {
+        if (galleryOpen && !remoteMenuOpen && !"MIC".equals(command) && !"STOP_ALL".equals(command)) {
             galleryOverlay.handleCommand(command);
             return;
         }
@@ -357,7 +430,7 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
                 || command.startsWith("UP_") || command.startsWith("DOWN_")
                 || command.startsWith("LEFT_") || command.startsWith("RIGHT_"))) {
             settingsOverlay.handleCommand(command);
-            remoteMenuOpen = settingsOverlay.isVisible();
+            if (!settingsOverlay.isVisible() && remoteMenuOpen) closeSettings();
             return;
         }
         if (remoteMenuOpen && !command.equals("MENU") && !command.equals("MIC")
@@ -390,6 +463,8 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
                 boolean nextLightEnabled = !lightEnabled;
                 if (motorController.setLightEnabled(nextLightEnabled)) {
                     lightEnabled = nextLightEnabled;
+                    illuminationLevel = nextLightEnabled ? MotorController.LIGHT_MAX_BRIGHTNESS : 0;
+                    if (imagePage) refreshImageControls();
                     showStatus(nextLightEnabled ? "补光灯：最亮" : "补光灯：关闭");
                 }
                 break;
@@ -447,6 +522,7 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
     @Override
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
+        if (!hasFocus) stopDashboardControls();
         android.util.Log.d(TAG, "onWindowFocusChanged: hasFocus=" + hasFocus);
         if (hasFocus) {
             ((BoardRemoteApplication) getApplication()).bindActivity(this);
@@ -471,6 +547,14 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
         mainHandler.post(() -> {
             if (isDestroyed()) return;
             settingsOverlay.refreshLanguage();
+            int[] navIds = {R.id.board_live, R.id.board_gimbal, R.id.board_image, R.id.board_album,
+                    R.id.board_records, R.id.board_settings, R.id.board_device};
+            int[] navLabels = {R.string.board_live, R.string.board_gimbal, R.string.board_image,
+                    R.string.board_album, R.string.board_records, R.string.board_settings, R.string.board_device};
+            for (int i = 0; i < navIds.length; i++) {
+                ((TextView) findViewById(navIds[i])).setText(navLabels[i]);
+            }
+            ((TextView) findViewById(R.id.dashboard_title)).setText(imagePage ? R.string.board_image : gimbalPage ? R.string.board_gimbal : R.string.board_live);
             hudController.refresh();
         });
         }
@@ -608,20 +692,481 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
         runOnUiThread(() -> statusText.setVisibility(View.GONE));
     }
 
-    // 设置面板与 TextureView 保持在同一 Activity，预览和推流不中断。
-    private void openSettings() {
+    private void bindBoardDashboard() {
+        findViewById(R.id.board_live).setSelected(true);
+        bindGimbalControls();
+        bindImageAdjustment();
+        findViewById(R.id.board_gimbal).setOnClickListener(v -> selectGimbalPage(true));
+        findViewById(R.id.board_live).setOnClickListener(v -> selectGimbalPage(false));
+        findViewById(R.id.board_settings).setOnClickListener(v -> openSettings());
+        findViewById(R.id.board_album).setOnClickListener(v -> openGalleryOverlay());
+        findViewById(R.id.board_photo).setOnClickListener(v -> capturePhoto());
+        findViewById(R.id.dashboard_counter_reset).setOnClickListener(v -> handleRemoteCommand("RESET_DISTANCE"));
+        findViewById(R.id.board_record).setOnClickListener(v -> toggleVideoRecording());
+        findViewById(R.id.board_records).setOnClickListener(v -> openInspectionRecords());
+        findViewById(R.id.board_device).setOnClickListener(v -> openDeviceStatus());
+        findViewById(R.id.device_status_connections).setOnClickListener(v -> toggleDeviceDetails(1));
+        findViewById(R.id.device_status_firmware).setOnClickListener(v -> toggleDeviceDetails(2));
+        findViewById(R.id.board_fullscreen).setOnClickListener(v -> setDashboardFullscreen(true));
+        findViewById(R.id.board_exit_fullscreen).setOnClickListener(v -> setDashboardFullscreen(false));
+        findViewById(R.id.board_image).setOnClickListener(v -> openImageAdjustment());
+        findViewById(R.id.board_image_shortcut).setOnClickListener(v -> openImageAdjustment());
+        findViewById(R.id.board_freeze).setOnClickListener(v -> showStatus(getString(R.string.board_pending)));
+    }
+
+    private void openImageAdjustment() {
+        selectGimbalPage(false);
+        imagePage = true;
+        View center = findViewById(R.id.dashboard_center);
+        LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) center.getLayoutParams();
+        params.weight = 52;
+        center.setLayoutParams(params);
+        ((TextView) findViewById(R.id.dashboard_title)).setText(R.string.board_image);
+        refreshImageControls();
+        setDashboardFullscreen(false);
+    }
+
+    private void bindImageAdjustment() {
+        bindImageSlider(R.id.image_adjust_light, value -> {
+            if (motorController.setLightLevel(value)) {
+                illuminationLevel = value;
+                lightEnabled = value > 0;
+            } else showStatus(getString(R.string.image_adjust_light_failed));
+            refreshImageControls();
+        });
+        bindImageSlider(R.id.image_adjust_brightness, value -> { imageBrightness = value; applyPreviewTuning(); });
+        bindImageSlider(R.id.image_adjust_contrast, value -> { imageContrast = value; applyPreviewTuning(); });
+        bindImageSlider(R.id.image_adjust_exposure, value -> { digitalExposure = value; applyPreviewTuning(); });
+        findViewById(R.id.image_preset_standard).setOnClickListener(v -> applyImagePreset(false));
+        findViewById(R.id.image_preset_reset).setOnClickListener(v -> applyImagePreset(false));
+        findViewById(R.id.image_preset_detail).setOnClickListener(v -> applyImagePreset(true));
+    }
+
+    private void bindImageSlider(int id, java.util.function.IntConsumer change) {
+        android.widget.SeekBar slider = findViewById(id);
+        slider.setKeyProgressIncrement(id == R.id.image_adjust_light || id == R.id.image_adjust_exposure ? 1 : 5);
+        slider.setOnSeekBarChangeListener(new android.widget.SeekBar.OnSeekBarChangeListener() {
+            private boolean touching;
+            public void onStartTrackingTouch(android.widget.SeekBar bar) { touching = true; }
+            public void onStopTrackingTouch(android.widget.SeekBar bar) {
+                touching = false;
+                if (id == R.id.image_adjust_light) change.accept(bar.getProgress());
+            }
+            public void onProgressChanged(android.widget.SeekBar bar, int progress, boolean fromUser) {
+                if (!fromUser) return;
+                if (id == R.id.image_adjust_light && touching) {
+                    setDeviceValue(R.id.image_value_light, getString(R.string.image_adjust_percent, progress * 10));
+                } else change.accept(progress);
+            }
+        });
+    }
+
+    private void applyImagePreset(boolean detail) {
+        imageBrightness = detail ? 55 : 50;
+        imageContrast = detail ? 68 : 50;
+        digitalExposure = detail ? 22 : 20;
+        // Presets tune the image, without turning a deliberately switched-off lamp on.
+        if (lightEnabled && motorController.setLightLevel(detail ? 6 : 5)) illuminationLevel = detail ? 6 : 5;
+        applyPreviewTuning();
+    }
+
+    private void applyPreviewTuning() {
+        float contrast = imageContrast / 50f;
+        float gain = (float) Math.pow(2.0, (digitalExposure - 20) / 10.0);
+        float multiplier = contrast * gain;
+        float offset = (128f * (1f - contrast) + (imageBrightness - 50) * 2f) * gain;
+        android.graphics.Paint paint = new android.graphics.Paint();
+        paint.setColorFilter(new android.graphics.ColorMatrixColorFilter(new float[]{
+                multiplier, 0, 0, 0, offset, 0, multiplier, 0, 0, offset,
+                0, 0, multiplier, 0, offset, 0, 0, 0, 1, 0}));
+        leftPreview.setLayerPaint(paint);
+        rightPreview.setLayerPaint(paint);
+        refreshImageControls();
+    }
+
+    private void refreshImageControls() {
+        int[] bars = {R.id.image_adjust_light, R.id.image_adjust_brightness, R.id.image_adjust_contrast, R.id.image_adjust_exposure};
+        int[] values = {illuminationLevel, imageBrightness, imageContrast, digitalExposure};
+        int[] labels = {R.id.image_value_light, R.id.image_value_brightness, R.id.image_value_contrast, R.id.image_value_exposure};
+        for (int i = 0; i < bars.length; i++) {
+            ((android.widget.SeekBar) findViewById(bars[i])).setProgress(values[i]);
+            setDeviceValue(labels[i], i == 3 ? getString(R.string.image_adjust_ev, (values[i] - 20) / 10f)
+                    : getString(R.string.image_adjust_percent, i == 0 ? values[i] * 10 : values[i]));
+        }
+        findViewById(R.id.image_preset_standard).setSelected(imageBrightness == 50 && imageContrast == 50 && digitalExposure == 20);
+        findViewById(R.id.image_preset_detail).setSelected(imageBrightness == 55 && imageContrast == 68 && digitalExposure == 22);
+    }
+
+    private void openInspectionRecords() {
+        if (galleryOpen) galleryOverlay.hide();
+        if (remoteMenuOpen) closeSettings();
+        stopDashboardControls();
+        deviceStatusPage = false;
+        inspectionRecordsPage = true;
+        setDashboardFullscreen(false);
+        inspectionRecords.refresh();
+    }
+
+    private void openDeviceStatus() {
+        if (galleryOpen) galleryOverlay.hide();
+        if (remoteMenuOpen) closeSettings();
+        stopDashboardControls();
+        inspectionRecordsPage = false;
+        deviceStatusPage = true;
+        deviceStatusDetails = 0;
+        deviceDetailsFromSettings = false;
+        setDashboardFullscreen(false);
+        refreshDeviceStatus();
+    }
+
+    private void updateDashboardPageVisibility() {
+        boolean status = !galleryOpen && deviceStatusPage && (!remoteMenuOpen || mediaSettingsOverStorage);
+        findViewById(R.id.dashboard_device_status).setVisibility(status && deviceStatusDetails == 0 ? View.VISIBLE : View.GONE);
+        findViewById(R.id.dashboard_device_detail).setVisibility(status && deviceStatusDetails != 0 ? View.VISIBLE : View.GONE);
+        boolean records = !galleryOpen && inspectionRecordsPage && !remoteMenuOpen;
+        findViewById(R.id.dashboard_records).setVisibility(records ? View.VISIBLE : View.GONE);
+        findViewById(R.id.board_records).setSelected(records);
+        findViewById(R.id.board_album).setSelected(galleryOpen && (!remoteMenuOpen || mediaSettingsOverStorage));
+        findViewById(R.id.dashboard_camera_area).setVisibility(remoteMenuOpen || galleryOpen || status || records ? View.INVISIBLE : View.VISIBLE);
+        findViewById(R.id.board_device).setSelected(status);
+        findViewById(R.id.board_image).setSelected(imagePage && !galleryOpen && !remoteMenuOpen && !records && !status);
+        findViewById(R.id.board_settings).setSelected(remoteMenuOpen && !mediaSettingsOverStorage);
+        android.view.ViewGroup detail = findViewById(R.id.dashboard_device_detail);
+        detail.setDescendantFocusability(mediaSettingsOverStorage
+                ? android.view.ViewGroup.FOCUS_BLOCK_DESCENDANTS : android.view.ViewGroup.FOCUS_AFTER_DESCENDANTS);
+        detail.setImportantForAccessibility(mediaSettingsOverStorage
+                ? View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS : View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        findViewById(R.id.board_live).setSelected(!remoteMenuOpen && !galleryOpen && !status && !records && !gimbalPage && !imagePage);
+        findViewById(R.id.board_gimbal).setSelected(!remoteMenuOpen && !galleryOpen && !status && !records && gimbalPage);
+    }
+
+    private void openDetailsFromSettings(int section) {
+        openDeviceStatus();
+        deviceDetailsFromSettings = true;
+        toggleDeviceDetails(section);
+    }
+
+    private void toggleDeviceDetails(int section) {
+        deviceStatusDetails = section;
+        updateDashboardPageVisibility();
+        if (section != 0) bindDeviceDetails(section);
+        refreshDeviceStatus();
+    }
+
+    private CharSequence dashboardText(int id) {
+        return ((TextView) findViewById(id)).getText();
+    }
+
+    private void setDeviceValue(int id, CharSequence value) {
+        ((TextView) findViewById(id)).setText(value);
+    }
+
+    private void refreshDeviceStatus() {
+        if (!deviceStatusPage || remoteMenuOpen) return;
+        TextView signal = findViewById(R.id.dashboard_signal);
+        TextView probe = findViewById(R.id.device_status_probe_value);
+        probe.setText(signal.getText());
+        probe.setTextColor(signal.getCurrentTextColor());
+        setDeviceValue(R.id.device_status_gimbal_value, getString(R.string.device_status_unknown_gimbal));
+        setDeviceValue(R.id.device_status_focus_value, focusLevel > 0
+                ? getString(R.string.device_status_focus_level, focusLevel) : getString(R.string.device_status_manual));
+        setDeviceValue(R.id.device_status_light_value,
+                getString(lightEnabled ? R.string.device_status_light_on : R.string.device_status_light_off));
+        CharSequence storage = dashboardText(R.id.dashboard_storage);
+        setDeviceValue(R.id.device_status_storage_value, storage);
+        CharSequence battery = dashboardText(R.id.dashboard_battery);
+        setDeviceValue(R.id.device_status_battery_value, battery.length() == 0 ? "—" : battery);
+        if (deviceStatusDetails != 0) refreshDeviceDetails();
+    }
+
+    private static final int[] DETAIL_TITLES = {R.id.detail_title_0, R.id.detail_title_1, R.id.detail_title_2,
+            R.id.detail_title_3, R.id.detail_title_4, R.id.detail_title_5};
+    private static final int[] DETAIL_VALUES = {R.id.detail_value_0, R.id.detail_value_1, R.id.detail_value_2,
+            R.id.detail_value_3, R.id.detail_value_4, R.id.detail_value_5};
+    private static final int[] DETAIL_ACTIONS = {R.id.detail_action_0, R.id.detail_action_1, R.id.detail_action_2,
+            R.id.detail_action_3, R.id.detail_action_4, R.id.detail_action_5};
+
+    private void bindDeviceDetails(int section) {
+        boolean connection = section == 1;
+        setDeviceValue(R.id.device_detail_title, getString(connection ? R.string.device_detail_connections : R.string.device_detail_storage));
+        int[] titles = connection
+                ? new int[]{R.string.device_detail_wifi, R.string.device_detail_bt, R.string.device_detail_hdmi,
+                    R.string.device_detail_audio, R.string.device_detail_mouse, R.string.device_detail_keyboard}
+                : new int[]{R.string.device_detail_sd, R.string.device_detail_usb, R.string.device_detail_files,
+                    R.string.device_detail_upgrade, R.string.device_detail_policy, R.string.device_detail_eject};
+        int[] actions = connection
+                ? new int[]{R.string.device_detail_how, R.string.device_detail_pair, R.string.device_detail_display,
+                    R.string.device_detail_sound, R.string.device_detail_input, R.string.device_detail_input}
+                : new int[]{R.string.device_detail_check, R.string.device_detail_check, R.string.device_detail_albums,
+                    R.string.device_detail_flow, R.string.device_detail_save, R.string.device_detail_remove};
+        for (int i = 0; i < titles.length; i++) {
+            int index = i;
+            setDeviceValue(DETAIL_TITLES[i], getString(titles[i]));
+            setDeviceValue(DETAIL_ACTIONS[i], getString(actions[i]));
+            findViewById(DETAIL_ACTIONS[i]).setOnClickListener(v -> runDeviceDetailAction(connection, index));
+        }
+        TextView back = findViewById(R.id.device_detail_back);
+        back.setText(deviceDetailsFromSettings ? R.string.device_detail_back_to_settings : R.string.device_detail_back);
+        back.setOnClickListener(v -> {
+            if (deviceDetailsFromSettings) {
+                deviceDetailsFromSettings = false;
+                deviceStatusPage = false;
+                deviceStatusDetails = 0;
+                openSettings();
+            } else toggleDeviceDetails(0);
+        });
+        View media = findViewById(R.id.device_detail_media);
+        media.setVisibility(connection ? View.GONE : View.VISIBLE);
+        media.setOnClickListener(v -> openMediaSettingsOverStorage());
+    }
+
+    private void refreshDeviceDetails() {
+        if (deviceStatusDetails == 1) {
+            android.net.ConnectivityManager cm = getSystemService(android.net.ConnectivityManager.class);
+            android.net.Network network = cm == null ? null : cm.getActiveNetwork();
+            android.net.NetworkCapabilities caps = network == null ? null : cm.getNetworkCapabilities(network);
+            setDeviceValue(DETAIL_VALUES[0], getString(caps != null && caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI)
+                    ? R.string.device_status_wifi_on : R.string.device_status_wifi_off));
+            for (int i = 1; i <= 3; i++) setDeviceValue(DETAIL_VALUES[i], getString(R.string.device_detail_system_managed));
+            setDeviceValue(DETAIL_VALUES[4], getString(hasExternalInput(android.view.InputDevice.SOURCE_MOUSE)
+                    ? R.string.device_detail_detected : R.string.device_detail_not_detected));
+            setDeviceValue(DETAIL_VALUES[5], getString(hasExternalInput(android.view.InputDevice.SOURCE_KEYBOARD)
+                    ? R.string.device_detail_detected : R.string.device_detail_not_detected));
+        } else {
+            setDeviceValue(DETAIL_VALUES[0], dashboardText(R.id.dashboard_sd_remaining));
+            int[] hints = {R.string.device_detail_storage_hint, R.string.device_detail_browse,
+                    R.string.device_detail_upgrade_hint, R.string.device_detail_policy_hint, R.string.device_detail_eject_hint};
+            for (int i = 0; i < hints.length; i++) setDeviceValue(DETAIL_VALUES[i + 1], getString(hints[i]));
+        }
+    }
+
+    private boolean hasExternalInput(int source) {
+        for (int id : android.view.InputDevice.getDeviceIds()) {
+            android.view.InputDevice device = android.view.InputDevice.getDevice(id);
+            if (device != null && device.isExternal() && device.supportsSource(source)) return true;
+        }
+        return false;
+    }
+
+    private void runDeviceDetailAction(boolean connection, int index) {
+        if (connection) {
+            switch (index) {
+                case 0: showDeviceInfo(R.string.device_detail_lan_help); return;
+                case 1: openAndroidSettings(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS); return;
+                case 2: openAndroidSettings(android.provider.Settings.ACTION_DISPLAY_SETTINGS); return;
+                case 3: openAndroidSettings(android.provider.Settings.ACTION_SOUND_SETTINGS); return;
+                default: openAndroidSettings(android.provider.Settings.ACTION_INPUT_METHOD_SETTINGS); return;
+            }
+        }
+        switch (index) {
+            case 0: case 1: openAndroidSettings(android.provider.Settings.ACTION_INTERNAL_STORAGE_SETTINGS); break;
+            case 2: openGalleryOverlay(); break;
+            case 3: showDeviceInfo(R.string.device_detail_upgrade_hint); break;
+            case 4: showDeviceInfo(R.string.device_detail_policy_hint); break;
+            case 5: showDeviceInfo(R.string.device_detail_eject_hint); break;
+        }
+    }
+
+    private void showDeviceInfo(int message) {
+        new androidx.appcompat.app.AlertDialog.Builder(this).setMessage(message)
+                .setPositiveButton(android.R.string.ok, null).show();
+    }
+
+    private void openAndroidSettings(String action) {
+        try {
+            startActivity(new Intent(action));
+        } catch (android.content.ActivityNotFoundException | SecurityException error) {
+            showDeviceInfo(R.string.device_detail_unavailable);
+        }
+    }
+
+    private void selectGimbalPage(boolean enabled) {
+        if (galleryOpen) galleryOverlay.hide();
+        stopDashboardControls();
+        if (remoteMenuOpen) closeSettings();
+        deviceStatusPage = false;
+        inspectionRecordsPage = false;
+        imagePage = false;
+        gimbalPage = enabled;
+        findViewById(R.id.board_live).setSelected(!enabled);
+        findViewById(R.id.board_gimbal).setSelected(enabled);
+        ((TextView) findViewById(R.id.dashboard_title)).setText(enabled ? R.string.board_gimbal : R.string.board_live);
+        View center = findViewById(R.id.dashboard_center);
+        LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) center.getLayoutParams();
+        params.weight = enabled ? 50 : 62;
+        center.setLayoutParams(params);
+        setDashboardFullscreen(false);
+    }
+
+    private void bindGimbalControls() {
+        bindGimbalDirection(R.id.gimbal_up, MotorController.COMMAND_UP);
+        bindGimbalDirection(R.id.gimbal_down, MotorController.COMMAND_DOWN);
+        bindGimbalDirection(R.id.gimbal_left, MotorController.COMMAND_LEFT);
+        bindGimbalDirection(R.id.gimbal_right, MotorController.COMMAND_RIGHT);
+        bindGimbalFocus(R.id.gimbal_near, KeyEvent.KEYCODE_BUTTON_Y, -1);
+        bindGimbalFocus(R.id.gimbal_far, KeyEvent.KEYCODE_BUTTON_C, 1);
+    }
+
+    private void bindGimbalDirection(int id, int command) {
+        findViewById(id).setOnTouchListener((view, event) -> {
+            switch (event.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    if (!remoteMotorEnabled || !gimbalPage || remoteMenuOpen || galleryOpen || !hasWindowFocus()) return true;
+                    stopDashboardControls();
+                    activeDashboardDirection = view;
+                    dashboardDirectionCommand = command;
+                    view.setPressed(true);
+                    remoteMotorSafety.start(command);
+                    mainHandler.postDelayed(dashboardDirectionLease, 200L);
+                    return true;
+                case android.view.MotionEvent.ACTION_MOVE:
+                    if (activeDashboardDirection == view && !touchInside(view, event)) stopDashboardControls();
+                    return true;
+                case android.view.MotionEvent.ACTION_POINTER_DOWN:
+                case android.view.MotionEvent.ACTION_CANCEL:
+                case android.view.MotionEvent.ACTION_UP:
+                    if (activeDashboardDirection == view) stopDashboardControls();
+                    return true;
+                default: return true;
+            }
+        });
+    }
+
+    private void bindGimbalFocus(int id, int keyCode, int delta) {
+        View button = findViewById(id);
+        button.setOnClickListener(v -> {
+            if (remoteMotorEnabled && !remoteMenuOpen && !galleryOpen) changeFocusLevel(delta);
+        });
+        button.setOnTouchListener((view, event) -> {
+            switch (event.getActionMasked()) {
+                case android.view.MotionEvent.ACTION_DOWN:
+                    if (!remoteMotorEnabled || !gimbalPage || remoteMenuOpen || galleryOpen || !hasWindowFocus()) return true;
+                    stopDashboardControls();
+                    activeDashboardFocus = view;
+                    view.setPressed(true);
+                    startContinuousFocusAdjustment(keyCode, delta);
+                    return true;
+                case android.view.MotionEvent.ACTION_MOVE:
+                    if (activeDashboardFocus == view && !touchInside(view, event)) stopDashboardControls();
+                    return true;
+                case android.view.MotionEvent.ACTION_POINTER_DOWN:
+                case android.view.MotionEvent.ACTION_CANCEL:
+                case android.view.MotionEvent.ACTION_UP:
+                    if (activeDashboardFocus == view) stopDashboardControls();
+                    return true;
+                default: return true;
+            }
+        });
+    }
+
+    private static boolean touchInside(View view, android.view.MotionEvent event) {
+        return event.getX() >= 0 && event.getX() < view.getWidth()
+                && event.getY() >= 0 && event.getY() < view.getHeight();
+    }
+
+    private void stopDashboardControls() {
+        mainHandler.removeCallbacks(dashboardDirectionLease);
+        if (activeDashboardDirection != null) {
+            activeDashboardDirection.setPressed(false);
+            activeDashboardDirection = null;
+            remoteMotorSafety.stop(dashboardDirectionCommand);
+        }
+        if (activeDashboardFocus != null) {
+            activeDashboardFocus.setPressed(false);
+            activeDashboardFocus = null;
+            stopContinuousFocusAdjustment();
+        }
+    }
+
+    private void setDashboardFullscreen(boolean fullscreen) {
+        int chrome = fullscreen ? View.GONE : View.VISIBLE;
+        updateDashboardPageVisibility();
+        findViewById(R.id.dashboard_header).setVisibility(chrome);
+        findViewById(R.id.dashboard_nav).setVisibility(chrome);
+        findViewById(R.id.dashboard_sticks).setVisibility(!fullscreen && !gimbalPage && !imagePage ? View.VISIBLE : View.GONE);
+        findViewById(R.id.dashboard_image_panel).setVisibility(!fullscreen && imagePage ? View.VISIBLE : View.GONE);
+        findViewById(R.id.dashboard_image_presets).setVisibility(!fullscreen && imagePage ? View.VISIBLE : View.GONE);
+        findViewById(R.id.dashboard_gimbal_panel).setVisibility(!fullscreen && gimbalPage ? View.VISIBLE : View.GONE);
+        findViewById(R.id.dashboard_actions).setVisibility(!fullscreen && !gimbalPage && !imagePage ? View.VISIBLE : View.GONE);
+        findViewById(R.id.dashboard_gimbal_note).setVisibility(!fullscreen && gimbalPage ? View.VISIBLE : View.GONE);
+        findViewById(R.id.dashboard_bottom_space).setVisibility(chrome);
+        findViewById(R.id.dashboard_counter_card).setVisibility(gimbalPage || imagePage ? View.GONE : View.VISIBLE);
+        com.example.ahd_camera.camera.RoundedPreviewFrame preview = findViewById(R.id.dashboard_preview);
+        preview.setRounded(!fullscreen);
+        findViewById(R.id.dashboard_title).setVisibility(chrome);
+        findViewById(R.id.dashboard_preview_details).setVisibility(chrome);
+        // Keep the camera OSD laid out for photo/video composition; dashboard mode displays its own HUD.
+        findViewById(R.id.camera_hud_top_bar).setAlpha(fullscreen ? 1f : 0f);
+        findViewById(R.id.board_exit_fullscreen).setVisibility(fullscreen ? View.VISIBLE : View.GONE);
+    }
+
+    private void openGalleryOverlay() {
+        if (galleryOpen && !remoteMenuOpen) return;
+        if (remoteMenuOpen) closeSettings();
+        stopDashboardControls();
+        if (!StorageUtils.hasMountedRemovableStorage(this)) {
+            showStatus(getString(R.string.storage_insert_usb));
+            return;
+        }
         stopContinuousFocusAdjustment();
         remoteMotorSafety.stopAllAndClose();
-        settingsOverlay.show();
+        galleryOpen = true;
+        updateDashboardPageVisibility();
+        galleryOverlay.show();
+        ((BoardRemoteApplication) getApplication()).setCameraSettingsOverlayVisible(this, true);
+    }
+
+    // 设置面板与 TextureView 保持在同一 Activity，预览和推流不中断。
+    private void resetDistanceFromSettings() {
+        if (motorController.resetDistanceCounter()) {
+            hudController.setDistanceMeters(0.0f);
+            hudController.refresh();
+        } else {
+            android.widget.Toast.makeText(this, R.string.board_counter_reset_failed, android.widget.Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void openMediaSettingsOverStorage() {
+        if (remoteMenuOpen) return;
+        stopDashboardControls();
+        stopContinuousFocusAdjustment();
+        remoteMotorSafety.stopAllAndClose();
+        mediaSettingsOverStorage = true;
         remoteMenuOpen = true;
+        updateDashboardPageVisibility();
+        settingsOverlay.showMediaSaveOverCurrentPage(this::closeSettings);
+        ((BoardRemoteApplication) getApplication()).setCameraSettingsOverlayVisible(this, true);
+    }
+
+    private void openSettings() {
+        if (galleryOpen) galleryOverlay.hide();
+        if (mediaSettingsOverStorage) closeSettings();
+        stopDashboardControls();
+        stopContinuousFocusAdjustment();
+        remoteMotorSafety.stopAllAndClose();
+        setDashboardFullscreen(false);
+        remoteMenuOpen = true;
+        updateDashboardPageVisibility();
+        findViewById(R.id.board_live).setSelected(false);
+        findViewById(R.id.board_gimbal).setSelected(false);
+        findViewById(R.id.board_settings).setSelected(true);
+        settingsOverlay.show();
         ((BoardRemoteApplication) getApplication()).setCameraSettingsOverlayVisible(this, true);
     }
 
     private void closeSettings() {
+        boolean returnToStorage = mediaSettingsOverStorage;
         settingsOverlay.hide();
+        mediaSettingsOverStorage = false;
         remoteMenuOpen = false;
+        updateDashboardPageVisibility();
+        if (returnToStorage) {
+            View mediaButton = findViewById(galleryOpen ? R.id.gallery_media_settings : R.id.device_detail_media);
+            mediaButton.setFocusableInTouchMode(true);
+            mediaButton.requestFocus();
+        }
         ((BoardRemoteApplication) getApplication()).setCameraSettingsOverlayVisible(this, false);
-        focusHardwareKeyboardEditor();
+        if (!returnToStorage) focusHardwareKeyboardEditor();
     }
 
     /**
@@ -630,6 +1175,17 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
      */
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (launchCover != null) {
+            int keyCode = event.getKeyCode();
+            boolean confirm = keyCode == KeyEvent.KEYCODE_DPAD_CENTER
+                    || keyCode == KeyEvent.KEYCODE_ENTER
+                    || (keyCode == KeyEvent.KEYCODE_BUTTON_7
+                        && HardwareKeySourceFilter.isBoardKey(event));
+            if (confirm && event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
+                launchEnterButton.performClick();
+            }
+            return true;
+        }
         if (!HardwareKeySourceFilter.isBoardKey(event)) {
             // 仅外接的物理字母键盘可输入文字；同一接收器的鼠标/Consumer Control 节点忽略。
             return HardwareKeySourceFilter.isExternalTextKeyboard(event)
@@ -641,8 +1197,9 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
             if (event.getRepeatCount() > 0 || isBoardKeyDebounced(event)) {
                 return true;
             }
+            if (boardKeySound != null) boardKeySound.playKey();
         }
-        if (galleryOpen) {
+        if (galleryOpen && !remoteMenuOpen) {
             if (galleryOkHandler.handle(event)) return true;
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
                 String galleryCommand = null;
@@ -684,7 +1241,7 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
                 }
                 if (menuCommand != null) {
                     settingsOverlay.handleCommand(menuCommand);
-                    remoteMenuOpen = settingsOverlay.isVisible();
+                    if (!settingsOverlay.isVisible() && remoteMenuOpen) closeSettings();
                 }
             }
             return true;
@@ -726,6 +1283,8 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
                 android.util.Log.i(TAG, "light key: enabled=" + nextEnabled + ", sent=" + sent);
                 if (sent) {
                     lightEnabled = nextEnabled;
+                    illuminationLevel = nextEnabled ? MotorController.LIGHT_MAX_BRIGHTNESS : 0;
+                    if (imagePage) refreshImageControls();
                     showStatus(nextEnabled ? "补光灯：最亮" : "补光灯：关闭");
                 }
             }
@@ -749,16 +1308,7 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
             switch (event.getKeyCode()) {
                 case KeyEvent.KEYCODE_BUTTON_1:
                     android.util.Log.d(TAG, "dispatchKeyEvent: open gallery");
-                    if (StorageUtils.hasMountedRemovableStorage(this)) {
-                        stopContinuousFocusAdjustment();
-                        remoteMotorSafety.stopAllAndClose();
-                        galleryOpen = true;
-                        galleryOverlay.show();
-                        ((BoardRemoteApplication) getApplication())
-                                .setCameraSettingsOverlayVisible(this, true);
-                    } else {
-                        showStatus(getString(R.string.storage_insert_usb));
-                    }
+                    openGalleryOverlay();
                     return true;
                 case KeyEvent.KEYCODE_BUTTON_2:
                     android.util.Log.d(TAG, "dispatchKeyEvent: open video playback");
@@ -844,7 +1394,7 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
 
     private boolean changeFocusLevel(int delta) {
         int nextLevel = focusLevel + delta;
-        if (delta > 0 && focusLevel == 0) {
+        if (delta == 1 && focusLevel == 0) {
             nextLevel = VCM_MIN_LEVEL;
         }
         if (nextLevel < VCM_MIN_LEVEL || nextLevel > VCM_MAX_LEVEL) {
@@ -949,6 +1499,7 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
     private void showBlackPreview() {
         android.util.Log.w(TAG, "showBlackPreview");
         runOnUiThread(() -> {
+            updateDashboardSignal(false);
             leftCameraContainer.setBackgroundColor(Color.BLACK);
             rightCameraContainer.setBackgroundColor(Color.BLACK);
 
@@ -966,6 +1517,7 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
 
     private void showPreviewContent(boolean showRightPreview) {
         android.util.Log.d(TAG, "showPreviewContent: showRightPreview=" + showRightPreview);
+        updateDashboardSignal(true);
         if (leftPreview != null) {
             leftPreview.setVisibility(View.VISIBLE);
         }
@@ -983,6 +1535,16 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
         }
 
         statusText.bringToFront();
+    }
+
+    private void updateDashboardSignal(boolean connected) {
+        TextView signal = findViewById(R.id.dashboard_signal);
+        TextView badge = findViewById(R.id.dashboard_live_badge);
+        int color = Color.parseColor(connected ? "#5BE0A0" : "#9FB0BB");
+        signal.setText(connected ? R.string.board_signal_on : R.string.board_signal_off);
+        badge.setText(connected ? R.string.board_live_badge : R.string.board_signal_off);
+        signal.setTextColor(color);
+        badge.setTextColor(color);
     }
 
     private View buildBlackOverlay() {
@@ -1118,7 +1680,7 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
     }
 
     private void setupHardwareKeyboardEditor() {
-        FrameLayout root = findViewById(R.id.main);
+        FrameLayout root = findViewById(R.id.dashboard_preview);
         if (root == null) {
             android.util.Log.e(TAG, "setupHardwareKeyboardEditor: root view not found");
             return;
@@ -1133,6 +1695,8 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
         keyboardEditorParams.bottomMargin = (int) (INPUT_EDITOR_BOTTOM_CLEARANCE_DP * density);
         hardwareKeyboardEditor.setLayoutParams(keyboardEditorParams);
         hardwareKeyboardEditor.setAlpha(0f);
+        hardwareKeyboardEditor.setClickable(false);
+        hardwareKeyboardEditor.setLongClickable(false);
         hardwareKeyboardEditor.setBackground(null);
         hardwareKeyboardEditor.setCursorVisible(false);
         hardwareKeyboardEditor.setSingleLine(false);
@@ -1187,6 +1751,10 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
     }
 
     private void focusHardwareKeyboardEditor() {
+        if (launchEnterButton != null) {
+            launchEnterButton.requestFocus();
+            return;
+        }
         // Dropdowns/dialogs return window focus while the settings panel is still open.
         // Do not steal navigation focus from that panel.
         if (remoteMenuOpen || galleryOpen) return;

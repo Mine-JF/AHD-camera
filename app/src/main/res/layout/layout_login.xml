@@ -1,22 +1,23 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
-<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:background="@drawable/bg_language_panel" android:padding="24dp" android:orientation="vertical">
-<TextView android:layout_width="match_parent" android:layout_height="44dp" android:text="@string/login_title" android:textColor="#FFE194" android:textSize="24sp"/>
-<LinearLayout android:layout_width="match_parent" android:layout_height="52dp" android:gravity="center_vertical">
-<TextView android:layout_width="110dp" android:layout_height="wrap_content" android:text="@string/login_enable" android:textColor="#FFFFFF" android:textSize="22sp"/>
-<Button android:id="@+id/login_on" style="@style/LanguageListRow" android:layout_width="0dp" android:layout_height="48dp" android:drawableEnd="@drawable/language_selected_mark" android:text="@string/login_on"/>
-<Button android:id="@+id/login_off" style="@style/LanguageListRow" android:layout_width="0dp" android:layout_height="48dp" android:drawableEnd="@drawable/language_selected_mark" android:text="@string/login_off"/>
-</LinearLayout>
-<LinearLayout android:layout_width="match_parent" android:layout_height="52dp" android:gravity="center_vertical">
-<TextView android:layout_width="110dp" android:layout_height="wrap_content" android:text="@string/login_password" android:textColor="#FFFFFF" android:textSize="22sp"/>
-<EditText android:id="@+id/login_password" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:inputType="textPassword" android:singleLine="true" android:maxLength="32" android:background="@drawable/bg_language_row" android:paddingHorizontal="12dp" android:textColor="#FFFFFF" android:textSize="22sp"/>
-</LinearLayout>
-<LinearLayout android:layout_width="match_parent" android:layout_height="52dp" android:gravity="center_vertical">
-<TextView android:layout_width="110dp" android:layout_height="wrap_content" android:text="@string/login_confirm" android:textColor="#FFFFFF" android:textSize="22sp"/>
-<EditText android:id="@+id/login_confirm" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:inputType="textPassword" android:singleLine="true" android:maxLength="32" android:background="@drawable/bg_language_row" android:paddingHorizontal="12dp" android:textColor="#FFFFFF" android:textSize="22sp"/>
-</LinearLayout>
-<LinearLayout android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="16dp">
-<Button android:id="@+id/login_save" style="@style/LanguageListRow" android:layout_width="0dp" android:layout_height="48dp" android:drawableEnd="@null" android:gravity="center" android:text="@string/login_save"/>
-<Button android:id="@+id/login_exit" style="@style/LanguageListRow" android:layout_width="0dp" android:layout_height="48dp" android:drawableEnd="@null" android:gravity="center" android:text="@string/login_exit"/>
-</LinearLayout>
-</LinearLayout></FrameLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="center" android:background="@drawable/bg_language_panel" android:padding="24dp" android:orientation="vertical">
+        <TextView android:layout_width="match_parent" android:layout_height="70dp" android:text="@string/login_title" android:textColor="#FFE194" android:textSize="48sp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="52dp" android:gravity="center_vertical">
+            <TextView android:layout_width="110dp" android:layout_height="wrap_content" android:text="@string/login_enable" android:textColor="#FFFFFF" android:textSize="44sp" />
+            <Button android:id="@+id/login_on" style="@style/LanguageListRow" android:layout_width="0dp" android:layout_height="48dp" android:drawableEnd="@drawable/language_selected_mark" android:text="@string/login_on" />
+            <Button android:id="@+id/login_off" style="@style/LanguageListRow" android:layout_width="0dp" android:layout_height="48dp" android:drawableEnd="@drawable/language_selected_mark" android:text="@string/login_off" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="64dp" android:gravity="center_vertical">
+            <TextView android:layout_width="110dp" android:layout_height="wrap_content" android:text="@string/login_password" android:textColor="#FFFFFF" android:textSize="44sp" />
+            <EditText android:id="@+id/login_password" android:layout_width="0dp" android:layout_weight="1" android:layout_height="64dp" android:inputType="textPassword" android:singleLine="true" android:maxLength="32" android:background="@drawable/bg_language_row" android:paddingHorizontal="12dp" android:textColor="#FFFFFF" android:textSize="44sp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="64dp" android:gravity="center_vertical">
+            <TextView android:layout_width="110dp" android:layout_height="wrap_content" android:text="@string/login_confirm" android:textColor="#FFFFFF" android:textSize="44sp" />
+            <EditText android:id="@+id/login_confirm" android:layout_width="0dp" android:layout_weight="1" android:layout_height="64dp" android:inputType="textPassword" android:singleLine="true" android:maxLength="32" android:background="@drawable/bg_language_row" android:paddingHorizontal="12dp" android:textColor="#FFFFFF" android:textSize="44sp" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="16dp">
+            <Button android:id="@+id/login_save" style="@style/LanguageListRow" android:layout_width="0dp" android:layout_height="48dp" android:drawableEnd="@null" android:gravity="center" android:text="@string/login_save" />
+            <Button android:id="@+id/login_exit" style="@style/LanguageListRow" android:layout_width="0dp" android:layout_height="48dp" android:drawableEnd="@null" android:gravity="center" android:text="@string/login_exit" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

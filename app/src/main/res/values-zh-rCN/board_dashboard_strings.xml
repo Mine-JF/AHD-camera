@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="board_brand">工业内窥镜</string>
+    <string name="board_live">实时检测</string>
+    <string name="board_gimbal">云台与调焦</string>
+    <string name="board_image">图像调节</string>
+    <string name="board_album">影像相册</string>
+    <string name="board_records">检测记录</string>
+    <string name="board_settings">设备设置</string>
+    <string name="board_device">设备状态</string>
+    <string name="board_sticks">触屏双摇杆</string>
+    <string name="board_focus">调焦 / 缩放</string>
+    <string name="board_placeholder">控件暂未接入</string>
+    <string name="board_photo">拍照</string>
+    <string name="board_record">录像</string>
+    <string name="board_freeze">冻结画面</string>
+    <string name="board_fullscreen">全屏预览</string>
+    <string name="board_exit_fullscreen">退出全屏</string>
+    <string name="board_pending">此模块暂未接入</string>
+</resources>

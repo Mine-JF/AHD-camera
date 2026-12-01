@@ -66,10 +66,11 @@ public final class PhotoCaptureController {
             bitmap.recycle();
             return;
         }
-        String fileName = buildFileName("IMG_", ".jpg");
+        boolean png = MediaSavePreferences.store(context).getBoolean("png", false);
+        String fileName = buildFileName("IMG_", png ? ".png" : ".jpg");
         ContentValues values = new ContentValues();
         values.put(MediaStore.Images.Media.DISPLAY_NAME, fileName);
-        values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+        values.put(MediaStore.Images.Media.MIME_TYPE, png ? "image/png" : "image/jpeg");
         values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/AHD_Camera");
         values.put(MediaStore.Images.Media.IS_PENDING, 1);
 
@@ -83,7 +84,7 @@ public final class PhotoCaptureController {
                 if (outputStream == null) {
                     throw new IOException("openOutputStream returned null");
                 }
-                if (!bitmap.compress(Bitmap.CompressFormat.JPEG, 92, outputStream)) {
+                if (!bitmap.compress(png ? Bitmap.CompressFormat.PNG : Bitmap.CompressFormat.JPEG, 92, outputStream)) {
                     throw new IOException("bitmap compress failed");
                 }
             }

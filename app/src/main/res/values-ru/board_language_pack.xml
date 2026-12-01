@@ -1,0 +1,31 @@
+<resources>
+    <string name="board_album">Галерея</string>
+    <string name="board_brand">Промышленный эндоскоп</string>
+    <string name="board_counter_reset">Обнулить расстояние</string>
+    <string name="board_device">Состояние устройства</string>
+    <string name="board_device_brightness">Яркость экрана</string>
+    <string name="board_device_connections">Подключения и периферия</string>
+    <string name="board_device_counter">Счётчик расстояния</string>
+    <string name="board_device_gimbal">Управление поворотом</string>
+    <string name="board_device_language">Язык</string>
+    <string name="board_device_media">Сохранение медиа</string>
+    <string name="board_device_sound">Звук клавиш</string>
+    <string name="board_device_time">Дата и время</string>
+    <string name="board_exit_fullscreen">Выйти из полного экрана</string>
+    <string name="board_freeze">Зафиксировать кадр</string>
+    <string name="board_fullscreen">Полный экран</string>
+    <string name="board_gimbal">Поворот и фокус</string>
+    <string name="board_image">Настройки изображения</string>
+    <string name="board_language_choose">Выберите язык интерфейса</string>
+    <string name="board_language_close">Выкл.</string>
+    <string name="board_language_count">13 языков</string>
+    <string name="board_language_save">Применить язык</string>
+    <string name="board_live">Текущий осмотр</string>
+    <string name="board_photo">Сделать фото</string>
+    <string name="board_record">Видео</string>
+    <string name="board_records">Журнал осмотров</string>
+    <string name="board_settings">Настройки устройства</string>
+    <string name="board_sticks">Два сенсорных джойстика</string>
+    <string name="board_time_close">Выкл.</string>
+    <string name="gimbal_home">В центр</string>
+</resources>

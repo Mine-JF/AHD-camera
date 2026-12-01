@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:focusable="false" android:layout_weight="1">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="22dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/board_device_counter" android:textColor="#EDF5F9" android:textSize="46sp" android:textStyle="bold" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:orientation="horizontal">
+                <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginEnd="14dp" android:orientation="vertical">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+                        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/counter_unit" android:textColor="#EDF5F9" android:textSize="30sp" />
+                        <Button android:id="@+id/count_unit_select" style="@style/BoardTimeButton" android:layout_width="0dp" android:layout_weight="1.3" android:background="@drawable/board_language_select_bg" android:drawableEnd="@drawable/ic_board_language_chevron" android:paddingHorizontal="8dp" android:gravity="start|center_vertical" android:layout_height="wrap_content" android:minHeight="56dp" android:paddingTop="10dp" android:paddingBottom="10dp" android:includeFontPadding="true" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+                        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/counter_method" android:textColor="#EDF5F9" android:textSize="30sp" />
+                        <Button android:id="@+id/count_method_select" style="@style/BoardTimeButton" android:layout_width="0dp" android:layout_weight="1.3" android:background="@drawable/board_language_select_bg" android:drawableEnd="@drawable/ic_board_language_chevron" android:paddingHorizontal="8dp" android:gravity="start|center_vertical" android:layout_height="wrap_content" android:minHeight="56dp" android:paddingTop="10dp" android:paddingBottom="10dp" android:includeFontPadding="true" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+                        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/counter_direction" android:textColor="#EDF5F9" android:textSize="30sp" />
+                        <Button android:id="@+id/count_direction_select" style="@style/BoardTimeButton" android:layout_width="0dp" android:layout_weight="1.3" android:background="@drawable/board_language_select_bg" android:drawableEnd="@drawable/ic_board_language_chevron" android:paddingHorizontal="8dp" android:gravity="start|center_vertical" android:layout_height="wrap_content" android:minHeight="56dp" android:paddingTop="10dp" android:paddingBottom="10dp" android:includeFontPadding="true" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+                        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/count_total_length" android:textColor="#EDF5F9" android:textSize="30sp" />
+                        <Button android:id="@+id/count_length_select" style="@style/BoardTimeButton" android:layout_width="0dp" android:layout_weight="1.3" android:background="@drawable/board_language_select_bg" android:drawableEnd="@drawable/ic_board_language_chevron" android:paddingHorizontal="8dp" android:gravity="start|center_vertical" android:layout_height="wrap_content" android:minHeight="56dp" android:paddingTop="10dp" android:paddingBottom="10dp" android:includeFontPadding="true" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+                        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/count_circumference_label" android:textColor="#EDF5F9" android:textSize="30sp" />
+                        <EditText android:id="@+id/count_circumference" android:layout_width="0dp" android:layout_weight="1.3" android:layout_height="44dp" android:background="@drawable/board_time_field" android:inputType="numberDecimal" android:singleLine="true" android:maxLength="12" android:paddingHorizontal="8dp" android:textColor="#EDF5F9" android:selectAllOnFocus="true" android:textSize="26sp" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:layout_marginBottom="6dp">
+                        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/counter_pulses" android:textColor="#EDF5F9" android:textSize="30sp" />
+                        <EditText android:id="@+id/count_pulses" android:layout_width="0dp" android:layout_weight="1.3" android:layout_height="44dp" android:background="@drawable/board_time_field" android:inputType="number" android:singleLine="true" android:maxLength="12" android:paddingHorizontal="8dp" android:textColor="#EDF5F9" android:selectAllOnFocus="true" android:textSize="26sp" />
+                    </LinearLayout>
+                    <TextView android:id="@+id/count_pulse_summary" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#42BAFF" android:textSize="24sp" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="@string/counter_preview_note" android:textColor="#9FB0BB" android:textSize="24sp" />
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp">
+                        <Button android:id="@+id/count_save" style="@style/BoardTimeButton" android:layout_width="0dp" android:layout_weight="1" android:text="@string/counter_save" />
+                        <Button android:id="@+id/count_reset_board" style="@style/BoardTimeButton" android:layout_width="0dp" android:layout_weight="1" android:text="@string/board_counter_reset" />
+                    </LinearLayout>
+                </LinearLayout>
+                <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:background="@drawable/board_time_field" android:padding="14dp" android:orientation="vertical">
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/board_encoder_diagram" android:textColor="#42BAFF" android:textSize="24sp" />
+                    <TextView android:id="@+id/count_encoder_circumference" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center" android:textColor="#42BAFF" android:textSize="32sp" />
+                    <FrameLayout android:layout_width="match_parent" android:layout_height="156dp">
+                        <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/ic_board_encoder" android:importantForAccessibility="no" />
+                        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center_horizontal|bottom" android:layout_marginBottom="19dp" android:text="@string/board_encoder_legend" android:textColor="#EDF5F9" android:textSize="22sp" android:importantForAccessibility="no" />
+                    </FrameLayout>
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/board_encoder_formula" android:textColor="#9FB0BB" android:textSize="26sp" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="end|center_vertical" android:background="@drawable/board_sticks_panel" android:paddingHorizontal="14dp" android:paddingVertical="6dp">
+        <Button android:id="@+id/count_exit" style="@style/BoardTimeButton" android:layout_width="wrap_content" android:paddingHorizontal="12dp" android:text="@string/board_time_close" android:minWidth="76dp" android:layout_marginTop="0dp" />
+    </LinearLayout>
+</LinearLayout>

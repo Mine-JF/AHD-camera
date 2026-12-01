@@ -1,0 +1,4 @@
+<resources>
+    <string name="board_launch_tagline">360° 云台控制 · 手动精细调焦</string>
+    <string name="board_launch_enter_countdown">进入检测工作台（%1$d 秒）</string>
+</resources>

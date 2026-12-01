@@ -1,0 +1,13 @@
+<resources>
+<string name="image_adjust_parameters">图像参数</string>
+<string name="image_adjust_light">照明亮度</string>
+<string name="image_adjust_brightness">画面亮度</string>
+<string name="image_adjust_contrast">对比度</string>
+<string name="image_adjust_exposure">曝光补偿（数字）</string>
+<string name="image_adjust_standard">标准画面</string>
+<string name="image_adjust_detail">增强细节</string>
+<string name="image_adjust_reset">恢复默认</string>
+<string name="image_adjust_percent">%1$d%%</string>
+<string name="image_adjust_ev">%1$+.1f EV</string>
+<string name="image_adjust_light_failed">补光灯亮度调整失败</string>
+</resources>

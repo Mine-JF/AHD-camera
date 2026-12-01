@@ -1,0 +1,14 @@
+<resources>
+<string name="media_save_photos">Photos</string>
+<string name="media_save_videos">Video</string>
+<string name="media_save_photo">Photo format</string>
+<string name="media_save_codec">Video codec</string>
+<string name="media_save_segment">Segment duration</string>
+<string name="media_save_continuous">No splitting</string>
+<string name="media_save_minutes">%1$d min</string>
+<string name="media_save_photo_path">Removable storage · Pictures/AHD_Camera</string>
+<string name="media_save_video_path">Removable storage · Movies/AHD_Camera · MP4</string>
+<string name="media_save_segment_hint">Changes apply to the next recording. Segments start at keyframes.</string>
+<string name="media_save_no_hevc">No compatible H.265 encoder found.</string>
+<string name="media_save_done">Media saving settings saved</string>
+</resources>

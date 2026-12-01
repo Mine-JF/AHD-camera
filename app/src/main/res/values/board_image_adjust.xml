@@ -1,0 +1,13 @@
+<resources>
+<string name="image_adjust_parameters">Image parameters</string>
+<string name="image_adjust_light">Illumination brightness</string>
+<string name="image_adjust_brightness">Image brightness</string>
+<string name="image_adjust_contrast">Contrast</string>
+<string name="image_adjust_exposure">Exposure compensation (digital)</string>
+<string name="image_adjust_standard">Standard</string>
+<string name="image_adjust_detail">Enhance details</string>
+<string name="image_adjust_reset">Restore defaults</string>
+<string name="image_adjust_percent">%1$d%%</string>
+<string name="image_adjust_ev">%1$+.1f EV</string>
+<string name="image_adjust_light_failed">Could not adjust illumination</string>
+</resources>

@@ -1,0 +1,10 @@
+<resources>
+    <color name="board_launch_background">#0C141B</color>
+    <string name="board_launch_product" translatable="false">INDUSTRIAL VIDEOSCOPE</string>
+    <string name="board_launch_tagline">360° gimbal control · Manual fine focus</string>
+    <style name="Theme.AHD_Camera.BoardLaunch.Base" parent="Theme.AHD_Camera">
+        <item name="android:windowBackground">@color/board_launch_background</item>
+    </style>
+    <style name="Theme.AHD_Camera.BoardLaunch" parent="Theme.AHD_Camera.BoardLaunch.Base"/>
+    <string name="board_launch_enter_countdown">Enter inspection workspace (%1$d s)</string>
+</resources>

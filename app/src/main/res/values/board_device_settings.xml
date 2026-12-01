@@ -1,0 +1,13 @@
+<resources>
+    <string name="board_device_brightness">Screen brightness</string>
+    <string name="board_device_time">Date and time</string>
+    <string name="board_device_language">Language</string>
+    <string name="board_device_counter">Distance settings</string>
+    <string name="board_device_gimbal">Gimbal control</string>
+    <string name="board_device_media">Media saving settings</string>
+    <string name="board_device_connections">Connections</string>
+    <string name="board_device_storage">Storage</string>
+    <string name="board_device_sound">Key sounds</string>
+    <string name="board_device_signal">512 Hz transmitter</string>
+    <string name="board_device_reset_warning">Factory reset erases Android user data and requires confirmation.</string>
+</resources>

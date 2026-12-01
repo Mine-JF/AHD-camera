@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="board_signal_off">● 无信号</string>
+    <string name="board_signal_on">● 探头已连接</string>
+    <string name="board_live_badge">● 实时预览</string>
+    <string name="board_storage_present">存储已挂载</string>
+    <string name="board_storage_absent">未挂载存储</string>
+    <string name="board_counter_title">计米器 · 送入长度</string>
+    <string name="board_counter_reset">计米归零</string>
+    <string name="board_stick_direction_title">云台方向 · 360°</string>
+    <string name="board_stick_angles">方位 — / 俯仰 —</string>
+    <string name="board_stick_hold">按住 / 拖动控制 · 松手停止</string>
+    <string name="board_stick_focus_status">调焦 — / 倍率 —</string>
+    <string name="board_stick_focus_help">上：调大 + · 下：调小 −\n左：缩小 · 右：放大</string>
+    <string name="board_sd_missing">SD 卡 · 未检测到</string>
+    <string name="board_sd_remaining">SD 卡 · 剩余 %1$s</string>
+</resources>

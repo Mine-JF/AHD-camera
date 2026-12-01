@@ -99,6 +99,41 @@ public final class StorageUtils {
         return null;
     }
 
+    /** Returns free space only for an identifiable, mounted SD card, not for a USB disk. */
+    public static long getMountedSdAvailableBytes(Context context) {
+        StorageManager manager = context.getSystemService(StorageManager.class);
+        if (manager == null) return -1L;
+        Set<String> mmcMounts = new HashSet<>();
+        try (BufferedReader reader = new BufferedReader(new FileReader("/proc/mounts"))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                String[] fields = line.split(" ", 3);
+                if (fields.length >= 2 && (fields[0].contains("public:179,") || fields[0].contains("mmcblk"))) {
+                    mmcMounts.add(fields[1].substring(fields[1].lastIndexOf('/') + 1)
+                            .toLowerCase(java.util.Locale.ROOT));
+                }
+            }
+        } catch (IOException | SecurityException e) {
+            logPeriodic(Log.DEBUG, "sd_capacity_mounts", "SD mount table not available", e);
+        }
+        for (StorageVolume volume : manager.getStorageVolumes()) {
+            if (!volume.isRemovable() || (!Environment.MEDIA_MOUNTED.equals(volume.getState())
+                    && !Environment.MEDIA_MOUNTED_READ_ONLY.equals(volume.getState()))) continue;
+            java.io.File directory = volume.getDirectory();
+            if (directory == null) continue;
+            String description = volume.getDescription(context).toLowerCase(java.util.Locale.ROOT);
+            if (!mmcMounts.contains(directory.getName().toLowerCase(java.util.Locale.ROOT))
+                    && !description.matches(".*\\bsd[ -]?card\\b.*")
+                    && !description.replace(" ", "").contains("sd卡")) continue;
+            try {
+                return new android.os.StatFs(directory.getAbsolutePath()).getAvailableBytes();
+            } catch (IllegalArgumentException | SecurityException e) {
+                logPeriodic(Log.DEBUG, "sd_capacity_stat", "SD space not available", e);
+            }
+        }
+        return -1L;
+    }
+
     /** 优先使用 MMC/SD 卡；无法识别底层设备时保留原有可移除存储行为。 */
     public static List<String> getMountedSdCardVolumeNames(Context context) {
         List<String> volumes = getMountedRemovableVolumeNames(context);

@@ -7,7 +7,7 @@
         <item name="android:textColor">@color/settings_tile_text</item>
         <item name="android:foreground">@drawable/settings_tile_focus</item>
         <item name="android:textStyle">bold</item>
-        <item name="android:textSize">24sp</item>
+        <item name="android:textSize">34sp</item>
         <item name="android:textAllCaps">false</item>
         <item name="android:focusableInTouchMode">true</item>
     </style>

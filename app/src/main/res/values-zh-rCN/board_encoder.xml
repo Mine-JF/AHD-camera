@@ -1,0 +1,1 @@
+<resources><string name="board_encoder_diagram">编码器计米示意</string><string name="board_counter_reset_failed">计米归零失败</string><string name="board_encoder_circumference">周长 C = %1$s mm</string><string name="board_encoder_formula">单脉冲距离 = 周长 ÷ 每转脉冲数</string></resources>

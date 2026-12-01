@@ -1,0 +1,77 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:padding="8dp">
+    <TextView android:layout_width="match_parent" android:layout_height="62dp"
+        android:text="@string/board_device" android:gravity="center_vertical"
+        android:textColor="#EDF5F9" android:textSize="44sp" android:textStyle="bold"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:layout_margin="5dp" android:orientation="vertical" android:padding="12dp"
+            android:background="@drawable/board_sticks_panel">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/device_status_probe" android:textColor="#EDF5F9" android:textSize="34sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/device_status_probe_value" android:layout_width="match_parent"
+                android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical"
+                android:textColor="#42BAFF" android:textSize="38sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:layout_margin="5dp" android:orientation="vertical" android:padding="12dp"
+            android:background="@drawable/board_sticks_panel">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/device_status_gimbal" android:textColor="#EDF5F9" android:textSize="34sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/device_status_gimbal_value" android:layout_width="match_parent"
+                android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical"
+                android:textColor="#42BAFF" android:textSize="38sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:layout_margin="5dp" android:orientation="vertical" android:padding="12dp"
+            android:background="@drawable/board_sticks_panel">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/device_status_focus" android:textColor="#EDF5F9" android:textSize="34sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/device_status_focus_value" android:layout_width="match_parent"
+                android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical"
+                android:textColor="#42BAFF" android:textSize="38sp"/>
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:layout_margin="5dp" android:orientation="vertical" android:padding="12dp"
+            android:background="@drawable/board_sticks_panel">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/device_status_light" android:textColor="#EDF5F9" android:textSize="34sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/device_status_light_value" android:layout_width="match_parent"
+                android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical"
+                android:textColor="#42BAFF" android:textSize="38sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:layout_margin="5dp" android:orientation="vertical" android:padding="12dp"
+            android:background="@drawable/board_sticks_panel">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/device_status_storage" android:textColor="#EDF5F9" android:textSize="34sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/device_status_storage_value" android:layout_width="match_parent"
+                android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical"
+                android:textColor="#42BAFF" android:textSize="38sp"/>
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:layout_margin="5dp" android:orientation="vertical" android:padding="12dp"
+            android:background="@drawable/board_sticks_panel">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:text="@string/device_status_battery" android:textColor="#EDF5F9" android:textSize="34sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/device_status_battery_value" android:layout_width="match_parent"
+                android:layout_height="0dp" android:layout_weight="1" android:gravity="center_vertical"
+                android:textColor="#42BAFF" android:textSize="38sp"/>
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="66dp" android:layout_marginTop="6dp">
+        <TextView android:id="@+id/device_status_connections" style="@style/BoardDashboardButton" android:textSize="26sp"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:layout_marginEnd="5dp" android:text="@string/device_status_connections"/>
+        <TextView android:id="@+id/device_status_firmware" style="@style/BoardDashboardButton" android:textSize="26sp"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="match_parent"
+            android:text="@string/device_status_firmware"/>
+    </LinearLayout>
+    <TextView android:id="@+id/device_status_details" android:textSize="26sp" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:padding="8dp" android:textColor="#B3C8D4"
+        android:visibility="gone"/>
+</LinearLayout>

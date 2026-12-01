@@ -54,6 +54,11 @@ public final class CameraHudController {
     private ImageView storageOffBadgeView;
     private ImageView batteryIconView;
     private TextView batteryStatusView;
+    private TextView dashboardDateView, dashboardDistanceView, dashboardCounterView;
+    private TextView dashboardStorageView, dashboardBatteryView;
+    private ImageView dashboardMicOffView;
+    private TextView sdRemainingView;
+    private long nextSdRefreshMs;
     private float distanceMeters;
 
     public CameraHudController(AppCompatActivity activity, MicrophoneController microphoneController) {
@@ -74,6 +79,13 @@ public final class CameraHudController {
         storageOffBadgeView = activity.findViewById(R.id.hud_storage_off_badge);
         batteryIconView = activity.findViewById(R.id.hud_battery_icon);
         batteryStatusView = activity.findViewById(R.id.hud_battery_status);
+        dashboardDateView = activity.findViewById(R.id.dashboard_date);
+        dashboardDistanceView = activity.findViewById(R.id.dashboard_distance);
+        dashboardCounterView = activity.findViewById(R.id.dashboard_counter);
+        dashboardStorageView = activity.findViewById(R.id.dashboard_storage);
+        sdRemainingView = activity.findViewById(R.id.dashboard_sd_remaining);
+        dashboardBatteryView = activity.findViewById(R.id.dashboard_battery);
+        dashboardMicOffView = activity.findViewById(R.id.dashboard_mic_off);
         Log.d(TAG, "bind: viewsBound="
                 + (dateTimeView != null && distanceView != null && micIconView != null
                 && wifiIconView != null && storageIconView != null && batteryIconView != null));
@@ -95,6 +107,7 @@ public final class CameraHudController {
             dateFormat.setTimeZone(TimeZone.getDefault());
             String dateTime = dateFormat.format(new Date());
             dateTimeView.setText(activity.getString(R.string.camera_hud_datetime_format, dateTime));
+            if (dashboardDateView != null) dashboardDateView.setText(dateTimeView.getText());
         }
 
         if (distanceView != null) {
@@ -105,6 +118,8 @@ public final class CameraHudController {
             distanceView.setText(activity.getString(useFeet
                     ? R.string.camera_hud_distance_feet_format
                     : R.string.camera_hud_distance_format, displayedDistance));
+            if (dashboardDistanceView != null) dashboardDistanceView.setText(distanceView.getText());
+            if (dashboardCounterView != null) dashboardCounterView.setText(distanceView.getText());
         }
 
         boolean micEnabled = microphoneController.isEnabled();
@@ -115,6 +130,8 @@ public final class CameraHudController {
             micOffBadgeView.setVisibility(micEnabled ? View.GONE : View.VISIBLE);
         }
 
+        if (dashboardMicOffView != null) dashboardMicOffView.setVisibility(micEnabled ? View.GONE : View.VISIBLE);
+
         boolean wifiConnected = isWifiConnected();
         int wifiIconRes = resolveWifiIconRes();
         if (wifiIconView != null) {
@@ -123,6 +140,19 @@ public final class CameraHudController {
         }
 
         boolean hasStorage = hasRemovableStorageMounted();
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (sdRemainingView != null && (!hasStorage || now >= nextSdRefreshMs)) {
+            nextSdRefreshMs = hasStorage ? now + 3_000L : 0L;
+            long bytes = hasStorage ? StorageUtils.getMountedSdAvailableBytes(activity) : -1L;
+            if (bytes >= 0L) {
+                sdRemainingView.setText(activity.getString(R.string.board_sd_remaining,
+                        android.text.format.Formatter.formatShortFileSize(activity, bytes)));
+            } else {
+                sdRemainingView.setText(R.string.board_sd_missing);
+            }
+        }
+        if (dashboardStorageView != null) dashboardStorageView.setText(hasStorage
+                ? R.string.board_storage_present : R.string.board_storage_absent);
         if (storageIconView != null) {
             storageIconView.setAlpha(1.0f);
         }
@@ -135,6 +165,7 @@ public final class CameraHudController {
         }
         if (batteryStatusView != null) {
             batteryStatusView.setText(readBatteryLabel());
+            if (dashboardBatteryView != null) dashboardBatteryView.setText(batteryStatusView.getText());
         }
         logStatusPeriodic("refresh finished:", "refresh finished: micEnabled=" + micEnabled
                 + ", wifiConnected=" + wifiConnected

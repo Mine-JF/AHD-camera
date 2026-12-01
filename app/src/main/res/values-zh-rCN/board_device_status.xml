@@ -1,0 +1,18 @@
+<resources>
+<string name="device_status_probe">探头连接</string>
+<string name="device_status_gimbal">云台状态</string>
+<string name="device_status_focus">调焦状态</string>
+<string name="device_status_light">照明状态</string>
+<string name="device_status_storage">存储状态</string>
+<string name="device_status_battery">设备电量</string>
+<string name="device_status_connections">查看连接与外设状态</string>
+<string name="device_status_firmware">查看存储与系统版本</string>
+<string name="device_status_unknown_gimbal">暂无云台位置反馈</string>
+<string name="device_status_manual">手动调焦</string>
+<string name="device_status_focus_level">手动调焦 · 档位 %1$d</string>
+<string name="device_status_light_on">补光灯已开启</string>
+<string name="device_status_light_off">补光灯已关闭</string>
+<string name="device_status_wifi_on">Wi-Fi 已连接</string>
+<string name="device_status_wifi_off">Wi-Fi 未连接</string>
+<string name="device_status_version">系统版本：%1$s</string>
+</resources>

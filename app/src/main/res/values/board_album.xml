@@ -1,0 +1,15 @@
+<resources>
+<string name="album_volume">Select browse location</string>
+<string name="album_all">All removable storage</string>
+<string name="album_date_start">Start date</string>
+<string name="album_date_end">End date</string>
+<string name="album_min">Min. minutes</string>
+<string name="album_max">Max. minutes</string>
+<string name="album_name">File name</string>
+<string name="album_search">Search</string>
+<string name="album_reset">Reset filters</string>
+<string name="album_results">Search results: %1$d</string>
+<string name="album_bad_range">Check the date or duration range</string>
+    <string name="album_date_clear">Clear</string>
+    <string name="album_date_today">Today</string>
+</resources>

@@ -1,0 +1,16 @@
+<resources>
+    <string name="board_time_mode_auto">Current mode: Network automatic time</string>
+    <string name="board_time_mode_manual">Current mode: Manual</string>
+    <string name="board_time_zone">Time zone: %1$s (UTC%2$s) · 24-hour clock</string>
+    <string name="board_time_board_clock_hint">Saving updates the board clock and status-bar time.</string>
+    <string name="board_time_save">Save date and time</string>
+    <string name="board_time_close">Close</string>
+    <string name="board_time_decrease">Decrease −</string>
+    <string name="board_time_increase">Increase +</string>
+    <string name="board_time_year">Year</string>
+    <string name="board_time_month">Month</string>
+    <string name="board_time_day">Day</string>
+    <string name="board_time_hour">Hour</string>
+    <string name="board_time_minute">Minute</string>
+    <string name="board_time_second">Second</string>
+</resources>

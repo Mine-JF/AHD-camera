@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="board_brand">Industrial Endoscope</string>
+    <string name="board_live">Live inspection</string>
+    <string name="board_gimbal">Gimbal &amp; focus</string>
+    <string name="board_image">Image adjustments</string>
+    <string name="board_album">Media album</string>
+    <string name="board_records">Inspection records</string>
+    <string name="board_settings">Device settings</string>
+    <string name="board_device">Device status</string>
+    <string name="board_sticks">Dual joysticks</string>
+    <string name="board_focus">Focus / zoom</string>
+    <string name="board_placeholder">Controls not connected</string>
+    <string name="board_photo">Photo</string>
+    <string name="board_record">Record</string>
+    <string name="board_freeze">Freeze</string>
+    <string name="board_fullscreen">Full screen</string>
+    <string name="board_exit_fullscreen">Exit full screen</string>
+    <string name="board_pending">This section is not available yet</string>
+</resources>

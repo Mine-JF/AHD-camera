@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="board_signal_off">● No signal</string>
+    <string name="board_signal_on">● Probe connected</string>
+    <string name="board_live_badge">● LIVE</string>
+    <string name="board_storage_present">Storage ready</string>
+    <string name="board_storage_absent">No storage</string>
+    <string name="board_counter_title">Cable distance</string>
+    <string name="board_counter_reset">Reset distance</string>
+    <string name="board_stick_direction_title">Gimbal direction · 360°</string>
+    <string name="board_stick_angles">Azimuth — / Pitch —</string>
+    <string name="board_stick_hold">Hold / drag to move · Release to stop</string>
+    <string name="board_stick_focus_status">Focus — / Zoom —</string>
+    <string name="board_stick_focus_help">Up: increase focus (+) · Down: decrease (−)\nLeft: zoom out · Right: zoom in</string>
+    <string name="board_sd_missing">SD card · Not detected</string>
+    <string name="board_sd_remaining">SD card · %1$s free</string>
+</resources>

@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="144dp" android:height="144dp" android:viewportWidth="144" android:viewportHeight="144">
+    <path android:fillColor="#0E1B24" android:strokeColor="#31434F" android:strokeWidth="10"
+        android:pathData="M72,6 A66,66 0,1 1,72 138 A66,66 0,1 1,72 6 Z"/>
+    <path android:fillColor="#173846" android:strokeColor="#42BAFF" android:strokeWidth="1.2"
+        android:pathData="M72,30 A42,42 0,1 1,72 114 A42,42 0,1 1,72 30 Z"/>
+    <!-- Start each shaft on the inner circle and point outward. -->
+    <path android:strokeColor="#42BAFF" android:strokeWidth="1.4"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M72,30 L72,7 M68,11 L72,7 L76,11
+                          M72,114 L72,137 M68,133 L72,137 L76,133
+                          M30,72 L7,72 M11,68 L7,72 L11,76
+                          M114,72 L137,72 M133,68 L137,72 L133,76"/>
+</vector>

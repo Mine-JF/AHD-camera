@@ -37,7 +37,6 @@ public final class VideoRecorderController {
     }
 
     private static final String TAG = "VideoRecorderController";
-    private static final String MIME_TYPE = "video/avc";
     private static final int FRAME_RATE = 10;
     private static final int I_FRAME_INTERVAL = 1;
     private static final long FRAME_INTERVAL_MS = 1000L / FRAME_RATE;
@@ -56,6 +55,9 @@ public final class VideoRecorderController {
     private ParcelFileDescriptor fileDescriptor;
     private Uri outputUri;
     private int trackIndex = -1;
+    private long segmentDurationUs;
+    private long segmentStartUs = -1L;
+    private MediaFormat encodedFormat;
     private long recordingStartNs;
     private long lastPresentationTimeUs;
     private int videoWidth;
@@ -91,6 +93,13 @@ public final class VideoRecorderController {
         }
 
         try {
+            android.content.SharedPreferences prefs = MediaSavePreferences.store(context);
+            String mime = prefs.getBoolean("hevc", false) && MediaSavePreferences.supportsHevc()
+                    ? MediaFormat.MIMETYPE_VIDEO_HEVC : MediaFormat.MIMETYPE_VIDEO_AVC;
+            int minutes = prefs.getInt("segment_minutes", 0);
+            segmentDurationUs = minutes > 0 && minutes <= 60 ? minutes * 60_000_000L : 0L;
+            segmentStartUs = -1L;
+            encodedFormat = null;
             videoWidth = even(sourceView.getWidth());
             videoHeight = even(sourceView.getHeight());
             argbPixels = new int[videoWidth * videoHeight];
@@ -101,13 +110,13 @@ public final class VideoRecorderController {
                 throw new IOException("openFileDescriptor returned null");
             }
 
-            MediaFormat format = MediaFormat.createVideoFormat(MIME_TYPE, videoWidth, videoHeight);
+            MediaFormat format = MediaFormat.createVideoFormat(mime, videoWidth, videoHeight);
             format.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible);
             format.setInteger(MediaFormat.KEY_BIT_RATE, videoWidth * videoHeight * 4);
             format.setInteger(MediaFormat.KEY_FRAME_RATE, FRAME_RATE);
             format.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, I_FRAME_INTERVAL);
 
-            encoder = MediaCodec.createEncoderByType(MIME_TYPE);
+            encoder = MediaCodec.createEncoderByType(mime);
             encoder.configure(format, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
             encoder.start();
 
@@ -210,9 +219,13 @@ public final class VideoRecorderController {
             // Keep already queued bitmap cleanup tasks; dropping them leaks frame bitmaps.
             recorderHandler.removeCallbacks(captureFrameRunnable);
             recorderHandler.post(() -> {
-                drainEncoder(true);
-                releaseResources(false);
-                notifyRecordingStopped(outputUri);
+                try {
+                    drainEncoder(true);
+                    releaseResources(false);
+                    notifyRecordingStopped(outputUri);
+                } catch (RuntimeException error) {
+                    stopRecordingWithError(error.toString());
+                }
             });
         } else {
             releaseResources(false);
@@ -241,26 +254,40 @@ public final class VideoRecorderController {
             }
         }
 
+        long drainDeadline = android.os.SystemClock.elapsedRealtime() + 2500L;
         while (true) {
             int outputIndex = encoder.dequeueOutputBuffer(bufferInfo, 10_000);
             if (outputIndex == MediaCodec.INFO_TRY_AGAIN_LATER) {
-                if (!endOfStream) {
+                if (!endOfStream || android.os.SystemClock.elapsedRealtime() >= drainDeadline) {
                     break;
                 }
             } else if (outputIndex == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
                 if (muxer != null && trackIndex == -1) {
-                    trackIndex = muxer.addTrack(encoder.getOutputFormat());
+                    encodedFormat = encoder.getOutputFormat();
+                    trackIndex = muxer.addTrack(encodedFormat);
                     muxer.start();
                     Log.d(TAG, "drainEncoder: muxer started, trackIndex=" + trackIndex);
                 }
             } else if (outputIndex >= 0) {
                 ByteBuffer outputBuffer = encoder.getOutputBuffer(outputIndex);
-                if (outputBuffer != null && bufferInfo.size > 0 && muxer != null && trackIndex >= 0) {
-                    outputBuffer.position(bufferInfo.offset);
-                    outputBuffer.limit(bufferInfo.offset + bufferInfo.size);
-                    muxer.writeSampleData(trackIndex, outputBuffer, bufferInfo);
+                try {
+                    if (outputBuffer != null && bufferInfo.size > 0 && muxer != null && trackIndex >= 0
+                            && (bufferInfo.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) == 0) {
+                        long pts = bufferInfo.presentationTimeUs;
+                        if (segmentStartUs < 0) segmentStartUs = pts;
+                        if (!endOfStream && segmentDurationUs > 0 && pts - segmentStartUs >= segmentDurationUs
+                                && (bufferInfo.flags & MediaCodec.BUFFER_FLAG_KEY_FRAME) != 0) {
+                            rotateSegment();
+                            segmentStartUs = pts;
+                        }
+                        outputBuffer.position(bufferInfo.offset);
+                        outputBuffer.limit(bufferInfo.offset + bufferInfo.size);
+                        bufferInfo.presentationTimeUs = pts - segmentStartUs;
+                        muxer.writeSampleData(trackIndex, outputBuffer, bufferInfo);
+                    }
+                } finally {
+                    encoder.releaseOutputBuffer(outputIndex, false);
                 }
-                encoder.releaseOutputBuffer(outputIndex, false);
 
                 if ((bufferInfo.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) {
                     break;
@@ -274,7 +301,7 @@ public final class VideoRecorderController {
         if (volumeName == null) {
             throw new IOException("no removable storage");
         }
-        String fileName = "VID_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
+        String fileName = "VID_" + new SimpleDateFormat("yyyyMMdd_HHmmss_SSS", Locale.US)
                 .format(new Date()) + ".mp4";
         ContentValues values = new ContentValues();
         values.put(MediaStore.Video.Media.DISPLAY_NAME, fileName);
@@ -298,32 +325,7 @@ public final class VideoRecorderController {
             encoder.release();
             encoder = null;
         }
-        if (muxer != null) {
-            try {
-                if (trackIndex >= 0) {
-                    muxer.stop();
-                }
-            } catch (RuntimeException ignored) {
-            }
-            muxer.release();
-            muxer = null;
-        }
-        if (fileDescriptor != null) {
-            try {
-                fileDescriptor.close();
-            } catch (IOException ignored) {
-            }
-            fileDescriptor = null;
-        }
-        if (outputUri != null) {
-            if (deleteOutput) {
-                context.getContentResolver().delete(outputUri, null, null);
-            } else {
-                ContentValues values = new ContentValues();
-                values.put(MediaStore.Video.Media.IS_PENDING, 0);
-                context.getContentResolver().update(outputUri, values, null, null);
-            }
-        }
+        finishSegment(deleteOutput);
         if (recorderHandler != null) {
             recorderHandler.removeCallbacksAndMessages(null);
             recorderHandler = null;
@@ -339,6 +341,55 @@ public final class VideoRecorderController {
         nv12Pixels = null;
         sourceView = null;
         overlayView = null;
+    }
+
+    private void rotateSegment() {
+        finishSegment(false);
+        outputUri = null;
+        trackIndex = -1;
+        try {
+            outputUri = createVideoUri();
+            fileDescriptor = context.getContentResolver().openFileDescriptor(outputUri, "rw");
+            if (fileDescriptor == null) throw new IOException("Could not open next video segment");
+            muxer = new MediaMuxer(fileDescriptor.getFileDescriptor(),
+                    MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+            trackIndex = muxer.addTrack(encodedFormat);
+            muxer.start();
+        } catch (IOException e) {
+            throw new IllegalStateException("Could not start next video segment", e);
+        }
+    }
+
+    private void finishSegment(boolean deleteOutput) {
+        if (muxer != null) {
+            try {
+                if (trackIndex >= 0) {
+                    muxer.stop();
+                }
+            } catch (RuntimeException error) {
+                deleteOutput = true;
+                Log.e(TAG, "Could not finish video segment", error);
+            }
+            muxer.release();
+            muxer = null;
+        }
+        if (fileDescriptor != null) {
+            try {
+                fileDescriptor.close();
+            } catch (IOException ignored) {
+            }
+            fileDescriptor = null;
+        }
+        if (outputUri != null) {
+            deleteOutput |= trackIndex < 0;
+            if (deleteOutput) {
+                context.getContentResolver().delete(outputUri, null, null);
+            } else {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Video.Media.IS_PENDING, 0);
+                context.getContentResolver().update(outputUri, values, null, null);
+            }
+        }
     }
 
     private int even(int value) {

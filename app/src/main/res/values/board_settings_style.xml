@@ -1,0 +1,13 @@
+<resources>
+    <style name="BoardSettingsTile" parent="BoardDashboardButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_margin">6dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:textSize">28sp</item>
+        <item name="android:background">@drawable/board_device_tile</item>
+    </style>
+</resources>

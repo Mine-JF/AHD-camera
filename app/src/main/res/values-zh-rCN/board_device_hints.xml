@@ -1,0 +1,13 @@
+<resources>
+    <string name="board_device_time_hint">点击设置日期与时间 →</string>
+    <string name="board_device_language_hint">%1$s · 13 种语言可选</string>
+    <string name="board_device_gimbal_hint">方向、速度与回中参数 →</string>
+    <string name="board_device_counter_hint">单位、周长、脉冲与归零</string>
+    <string name="board_device_media_hint">照片格式 / 视频编码 / 每段时长</string>
+    <string name="board_device_connections_hint">查看 Wi-Fi 与外设连接状态</string>
+    <string name="board_device_storage_hint">查看和管理外置存储</string>
+    <string name="board_device_sound_hint">设置按键提示音</string>
+    <string name="board_device_signal_hint">发射控制 · 暂未接入</string>
+    <string name="board_device_brightness_hint">调节主板屏幕背光</string>
+    <string name="board_device_about_line">关于设备 · 工业内窥镜 · 触摸双摇杆版</string>
+</resources>

@@ -23,6 +23,8 @@ public class CountSettingsController implements SettingsContentController {
     private int dropdownCount;
     private int cableLengthMeters;
     private EditText circumference;
+    private EditText pulses;
+    private boolean reversed;
     private final int[] lengths = {20, 30, 40, 50};
     public CountSettingsController() { this(null); }
     public CountSettingsController(Runnable exit) { this.exit = exit; }
@@ -34,6 +36,29 @@ public class CountSettingsController implements SettingsContentController {
         cableLengthMeters = preferences.getInt("cable_length_m", 20);
         circumference = view.findViewById(R.id.count_circumference);
         circumference.setText(preferences.getString("circumference_mm", "582"));
+        pulses = view.findViewById(R.id.count_pulses);
+        if (pulses != null) {
+            reversed = preferences.getBoolean("encoder_reversed", false);
+            pulses.setText(String.valueOf(preferences.getInt("encoder_pulses", 100)));
+            Button method = view.findViewById(R.id.count_method_select);
+            method.setText(R.string.counter_encoder);
+            method.setOnClickListener(v -> showDropdown(v,
+                    new String[]{root.getContext().getString(R.string.counter_encoder)}, 0, which -> {}));
+            view.findViewById(R.id.count_direction_select).setOnClickListener(v -> showDropdown(v,
+                    new String[]{root.getContext().getString(R.string.counter_forward),
+                            root.getContext().getString(R.string.counter_reverse)}, reversed ? 1 : 0, which -> {
+                        reversed = which == 1;
+                        refresh();
+                    }));
+            android.text.TextWatcher watcher = new android.text.TextWatcher() {
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+                public void onTextChanged(CharSequence s, int start, int before, int count) { updatePulseSummary(); }
+                public void afterTextChanged(android.text.Editable s) {}
+            };
+            circumference.addTextChangedListener(watcher);
+            pulses.addTextChangedListener(watcher);
+        }
+
         view.findViewById(R.id.count_length_select).setOnClickListener(v -> {
             String[] labels = new String[lengths.length];
             int checked = 0;
@@ -47,8 +72,8 @@ public class CountSettingsController implements SettingsContentController {
                     });
         });
         view.findViewById(R.id.count_unit_select).setOnClickListener(v -> {
-            String[] units = {view.getContext().getString(R.string.count_metric_label),
-                    view.getContext().getString(R.string.count_imperial_label)};
+            String[] units = {view.getContext().getString(pulses == null ? R.string.count_metric_label : R.string.counter_meters),
+                    view.getContext().getString(pulses == null ? R.string.count_imperial_label : R.string.counter_feet)};
             showDropdown(v, units, feet ? 1 : 0, which -> {
                         feet = which == 1;
                         refresh();
@@ -64,8 +89,18 @@ public class CountSettingsController implements SettingsContentController {
                 circumference.requestFocus();
                 return;
             }
-            if (!preferences.edit().putInt("cable_length_m", cableLengthMeters)
-                    .putString("circumference_mm", text).commit()) {
+            SharedPreferences.Editor editor = preferences.edit().putInt("cable_length_m", cableLengthMeters)
+                    .putString("circumference_mm", text);
+            if (pulses != null) {
+                int count = pulseCount();
+                if (count < 1 || count > 1000000) {
+                    pulses.setError(view.getContext().getString(R.string.counter_invalid_pulses));
+                    pulses.requestFocus();
+                    return;
+                }
+                editor.putInt("encoder_pulses", count).putBoolean("encoder_reversed", reversed);
+            }
+            if (!editor.commit()) {
                 Toast.makeText(view.getContext(), R.string.time_save_failed, Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -80,7 +115,35 @@ public class CountSettingsController implements SettingsContentController {
         refresh();
     }
 
+    private int pulseCount() {
+        try { return Integer.parseInt(pulses.getText().toString().trim()); }
+        catch (NumberFormatException e) { return 0; }
+    }
+
+    private void updatePulseSummary() {
+        if (pulses == null) return;
+        android.widget.TextView summary = root.findViewById(R.id.count_pulse_summary);
+        int count = pulseCount();
+        String input = circumference.getText().toString().trim();
+        double mm;
+        try { mm = Double.parseDouble(input); }
+        catch (NumberFormatException e) { mm = 0; }
+        boolean validCircumference = Double.isFinite(mm) && mm > 0 && mm <= 1000000;
+        android.widget.TextView diagram = root.findViewById(R.id.count_encoder_circumference);
+        diagram.setText(root.getContext().getString(R.string.board_encoder_circumference,
+                validCircumference ? input : "—"));
+        summary.setText(count > 0 && count <= 1000000 && validCircumference
+                ? root.getContext().getString(R.string.counter_per_pulse, mm / count) : "—");
+    }
+
     private void refresh() {
+        if (pulses != null) {
+            ((Button) root.findViewById(R.id.count_unit_select)).setText(feet ? R.string.counter_feet : R.string.counter_meters);
+            ((Button) root.findViewById(R.id.count_length_select)).setText(lengthLabel(cableLengthMeters));
+            ((Button) root.findViewById(R.id.count_direction_select)).setText(reversed ? R.string.counter_reverse : R.string.counter_forward);
+            updatePulseSummary();
+            return;
+        }
         ((Button) root.findViewById(R.id.count_unit_select)).setText(
                 root.getContext().getString(feet ? R.string.count_imperial_label
                         : R.string.count_metric_label) + "  ▾");
@@ -110,11 +173,11 @@ public class CountSettingsController implements SettingsContentController {
         dropdownCount = labels.length;
         dropdown = new ListPopupWindow(root.getContext());
         dropdown.setAnchorView(anchor);
-        dropdown.setWidth(anchor.getWidth());
+        BoardDropdownSizing.fit(dropdown, anchor, labels);
         dropdown.setModal(true);
         dropdown.setInputMethodMode(ListPopupWindow.INPUT_METHOD_NOT_NEEDED);
         dropdown.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(
-                android.graphics.Color.rgb(10, 78, 173)));
+                android.graphics.Color.rgb(15, 23, 30)));
         dropdown.setListSelector(androidx.core.content.ContextCompat.getDrawable(
                 root.getContext(), R.drawable.bg_counter_dropdown_selection));
         dropdown.setAdapter(new ArrayAdapter<>(root.getContext(),

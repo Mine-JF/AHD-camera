@@ -1,242 +1,64 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/main"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#000000"
-    tools:context=".Camera_view">
-
-    <LinearLayout
-        android:id="@+id/camera_container"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="horizontal">
-
-        <FrameLayout
-            android:id="@+id/left_camera_container"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="#000000">
-
-            <TextureView
-                android:id="@+id/left_camera_preview"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-        </FrameLayout>
-
-        <FrameLayout
-            android:id="@+id/right_camera_container"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="#000000"
-            android:visibility="gone">
-
-            <TextureView
-                android:id="@+id/right_camera_preview"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent" />
-        </FrameLayout>
-    </LinearLayout>
-
-    <include
-        android:id="@+id/camera_settings_overlay"
-        layout="@layout/view_settings_overlay"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_gravity="center"
-        android:visibility="gone" />
-
-    <TextView
-        android:id="@+id/status_text"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:layout_margin="24dp"
-        android:background="@drawable/camera_status_popup"
-        android:gravity="center"
-        android:maxWidth="720dp"
-        android:minWidth="220dp"
-        android:paddingStart="32dp"
-        android:paddingTop="20dp"
-        android:paddingEnd="32dp"
-        android:paddingBottom="20dp"
-        android:text="@string/camera_loading"
-        android:textColor="#FFFFFF"
-        android:textSize="28sp"
-        android:textStyle="bold"
-        android:visibility="gone" />
-
-    <FrameLayout
-        android:id="@+id/camera_hud"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_gravity="top"
-        android:clickable="false"
-        android:focusable="false">
-
-        <LinearLayout
-            android:id="@+id/camera_hud_top_bar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="top"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="20dp"
-            android:paddingTop="14dp"
-            android:paddingEnd="20dp"
-            android:paddingBottom="8dp">
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/hud_datetime"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:shadowColor="#99000000"
-                android:shadowDx="0"
-                android:shadowDy="1"
-                android:shadowRadius="3"
-                android:text="@string/camera_hud_datetime_placeholder"
-                android:textColor="#F2F2F2"
-                android:textSize="28sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/hud_distance"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="28dp"
-                android:shadowColor="#99000000"
-                android:shadowDx="0"
-                android:shadowDy="1"
-                android:shadowRadius="3"
-                android:text="@string/camera_hud_distance_placeholder"
-                android:textColor="#F2F2F2"
-                android:textSize="28sp"
-                android:textStyle="bold" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/hud_status_group"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-            <FrameLayout
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:layout_marginStart="12dp"
-                android:foregroundGravity="top|right">
-
-                <ImageView
-                    android:id="@+id/hud_mic_icon"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/camera_hud_mic"
-                    android:src="@drawable/ic_hud_mic"
-                    android:tint="#F7F7F7" />
-
-                <ImageView
-                    android:id="@+id/hud_mic_off_badge"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:layout_gravity="top|end"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_hud_status_x"
-                    android:visibility="gone" />
+<?xml version='1.0' encoding='utf-8'?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:ns1="http://schemas.android.com/tools" android:id="@+id/main" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#000000" ns1:context=".Camera_view">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:background="#0C141B" android:orientation="vertical">
+        <include android:id="@+id/dashboard_header" layout="@layout/view_board_dashboard_header" android:layout_width="match_parent" android:layout_height="60dp" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="9" android:orientation="horizontal">
+            <include android:id="@+id/dashboard_nav" layout="@layout/view_board_dashboard_nav" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="11" />
+            <FrameLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="87">
+                <LinearLayout android:id="@+id/dashboard_camera_area" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
+                    <LinearLayout android:id="@+id/dashboard_center" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="62" android:orientation="vertical">
+                        <TextView android:id="@+id/dashboard_title" android:layout_width="match_parent" android:layout_height="60dp" android:gravity="center_vertical" android:paddingStart="6dp" android:text="@string/board_live" android:textColor="#EDF5F9" android:textSize="44sp" android:textStyle="bold" />
+                        <com.example.ahd_camera.camera.RoundedPreviewFrame android:id="@+id/dashboard_preview" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:background="@drawable/board_preview_panel" android:clipToOutline="true">
+                            <LinearLayout android:id="@+id/camera_container" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal">
+                                <FrameLayout android:id="@+id/left_camera_container" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#000000">
+                                    <TextureView android:id="@+id/left_camera_preview" android:layout_width="match_parent" android:layout_height="match_parent" />
+                                </FrameLayout>
+                                <FrameLayout android:id="@+id/right_camera_container" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:background="#000000" android:visibility="gone">
+                                    <TextureView android:id="@+id/right_camera_preview" android:layout_width="match_parent" android:layout_height="match_parent" />
+                                </FrameLayout>
+                            </LinearLayout>
+                            <TextView android:id="@+id/status_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:layout_margin="24dp" android:background="@drawable/camera_status_popup" android:gravity="center" android:maxWidth="720dp" android:minWidth="220dp" android:paddingStart="32dp" android:paddingTop="20dp" android:paddingEnd="32dp" android:paddingBottom="20dp" android:text="@string/camera_loading" android:textColor="#FFFFFF" android:textSize="56sp" android:textStyle="bold" android:visibility="gone" />
+                            <FrameLayout android:id="@+id/camera_hud" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_gravity="top" android:clickable="false" android:focusable="false">
+                                <LinearLayout android:id="@+id/camera_hud_top_bar" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="top" android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="20dp" android:paddingTop="14dp" android:paddingEnd="20dp" android:paddingBottom="8dp">
+                                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center_vertical" android:orientation="horizontal">
+                                        <TextView android:id="@+id/hud_datetime" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:ellipsize="end" android:maxLines="1" android:shadowColor="#99000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:text="@string/camera_hud_datetime_placeholder" android:textColor="#F2F2F2" android:textSize="32sp" android:textStyle="bold" />
+                                        <TextView android:id="@+id/hud_distance" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:shadowColor="#99000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:text="@string/camera_hud_distance_placeholder" android:textColor="#F2F2F2" android:textSize="32sp" android:textStyle="bold" />
+                                    </LinearLayout>
+                                    <LinearLayout android:id="@+id/hud_status_group" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                                        <FrameLayout android:layout_width="24dp" android:layout_height="24dp" android:layout_marginStart="6dp" android:foregroundGravity="top|right">
+                                            <ImageView android:id="@+id/hud_mic_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center" android:contentDescription="@string/camera_hud_mic" android:src="@drawable/ic_hud_mic" android:tint="#F7F7F7" />
+                                            <ImageView android:id="@+id/hud_mic_off_badge" android:layout_width="16dp" android:layout_height="16dp" android:layout_gravity="top|end" android:contentDescription="@null" android:src="@drawable/ic_hud_status_x" android:visibility="gone" />
+                                        </FrameLayout>
+                                        <ImageView android:id="@+id/hud_wifi_icon" android:layout_width="24dp" android:layout_height="22dp" android:layout_marginStart="6dp" android:contentDescription="@string/camera_hud_wifi" android:src="@drawable/ic_hud_wifi_4" />
+                                        <FrameLayout android:layout_width="24dp" android:layout_height="24dp" android:layout_marginStart="6dp" android:foregroundGravity="top|right">
+                                            <ImageView android:id="@+id/hud_storage_icon" android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center" android:contentDescription="@string/camera_hud_storage" android:src="@drawable/ic_hud_storage" android:tint="#F7F7F7" />
+                                            <ImageView android:id="@+id/hud_storage_off_badge" android:layout_width="16dp" android:layout_height="16dp" android:layout_gravity="top|end" android:contentDescription="@null" android:src="@drawable/ic_hud_status_x" android:visibility="gone" />
+                                        </FrameLayout>
+                                        <ImageView android:id="@+id/hud_battery_icon" android:layout_width="26dp" android:layout_height="22dp" android:layout_marginStart="6dp" android:contentDescription="@string/camera_hud_battery" android:src="@drawable/ic_hud_battery" android:tint="#F7F7F7" />
+                                        <TextView android:id="@+id/hud_battery_status" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:shadowColor="#99000000" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:text="@string/camera_hud_battery" android:textColor="#F7F7F7" android:textSize="30sp" android:textStyle="bold" />
+                                    </LinearLayout>
+                                </LinearLayout>
+                                <TextView android:id="@+id/recording_subtitle" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_gravity="top|start" android:layout_marginStart="48dp" android:layout_marginTop="76dp" android:layout_marginEnd="48dp" android:layout_marginBottom="20dp" android:gravity="top|start" android:padding="0dp" android:shadowColor="#FF000000" android:shadowDx="1" android:shadowDy="1" android:shadowRadius="2" android:textColor="#FFFFFFFF" android:textSize="24sp" android:visibility="gone" />
+                            </FrameLayout>
+                            <include android:id="@+id/dashboard_preview_details" layout="@layout/view_board_preview_details" android:layout_width="match_parent" android:layout_height="match_parent" />
+                        </com.example.ahd_camera.camera.RoundedPreviewFrame>
+                        <include android:id="@+id/dashboard_actions" layout="@layout/view_board_dashboard_actions" android:layout_width="match_parent" android:layout_height="60dp" />
+                        <include android:id="@+id/dashboard_image_presets" layout="@layout/view_board_image_presets" android:layout_width="match_parent" android:layout_height="60dp" android:visibility="gone" />
+                        <TextView android:id="@+id/dashboard_gimbal_note" android:layout_width="match_parent" android:layout_height="60dp" android:gravity="center_vertical" android:paddingHorizontal="6dp" android:text="@string/gimbal_note" android:textColor="#9FB0BB" android:textSize="26sp" android:visibility="gone" />
+                    </LinearLayout>
+                    <include android:id="@+id/dashboard_gimbal_panel" layout="@layout/view_board_gimbal" android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="10dp" android:layout_marginTop="60dp" android:layout_marginEnd="10dp" android:layout_marginBottom="60dp" android:layout_weight="36" android:visibility="gone" />
+                    <include android:id="@+id/dashboard_image_panel" layout="@layout/view_board_image_adjustment" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="34" android:layout_marginHorizontal="10dp" android:layout_marginTop="60dp" android:layout_marginBottom="60dp" android:visibility="gone" />
+                    <include android:id="@+id/dashboard_sticks" layout="@layout/view_board_dashboard_sticks" android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginStart="10dp" android:layout_marginTop="60dp" android:layout_marginEnd="10dp" android:layout_marginBottom="60dp" android:layout_weight="25" />
+                </LinearLayout>
+                <include android:id="@+id/dashboard_records" layout="@layout/view_board_inspection_records" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" />
+                <include android:id="@+id/dashboard_device_status" layout="@layout/view_board_device_status" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" />
+                <include android:id="@+id/dashboard_device_detail" layout="@layout/view_board_device_detail" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" />
+                <include android:id="@+id/camera_gallery_overlay" layout="@layout/view_gallery_overlay" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" />
+                <include android:id="@+id/camera_settings_overlay" layout="@layout/view_settings_overlay" android:layout_width="match_parent" android:layout_height="match_parent" android:layout_marginHorizontal="8dp" android:layout_marginTop="8dp" android:visibility="gone" />
             </FrameLayout>
-
-            <ImageView
-                android:id="@+id/hud_wifi_icon"
-                android:layout_width="44dp"
-                android:layout_height="36dp"
-                android:layout_marginStart="12dp"
-                android:contentDescription="@string/camera_hud_wifi"
-                android:src="@drawable/ic_hud_wifi_4" />
-
-            <FrameLayout
-                android:layout_width="44dp"
-                android:layout_height="44dp"
-                android:layout_marginStart="12dp"
-                android:foregroundGravity="top|right">
-
-                <ImageView
-                    android:id="@+id/hud_storage_icon"
-                    android:layout_width="36dp"
-                    android:layout_height="36dp"
-                    android:layout_gravity="center"
-                    android:contentDescription="@string/camera_hud_storage"
-                    android:src="@drawable/ic_hud_storage"
-                    android:tint="#F7F7F7" />
-
-                <ImageView
-                    android:id="@+id/hud_storage_off_badge"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:layout_gravity="top|end"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_hud_status_x"
-                    android:visibility="gone" />
-            </FrameLayout>
-
-            <ImageView
-                android:id="@+id/hud_battery_icon"
-                android:layout_width="48dp"
-                android:layout_height="36dp"
-                android:layout_marginStart="12dp"
-                android:contentDescription="@string/camera_hud_battery"
-                android:src="@drawable/ic_hud_battery"
-                android:tint="#F7F7F7" />
-
-            <TextView
-                android:id="@+id/hud_battery_status"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:shadowColor="#99000000"
-                android:shadowDx="0"
-                android:shadowDy="1"
-                android:shadowRadius="3"
-                android:text="@string/camera_hud_battery"
-                android:textColor="#F7F7F7"
-                android:textSize="24sp"
-                android:textStyle="bold" />
-            </LinearLayout>
         </LinearLayout>
-
-        <TextView
-            android:id="@+id/recording_subtitle"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_gravity="top|start"
-            android:layout_marginStart="48dp"
-            android:layout_marginEnd="48dp"
-            android:layout_marginTop="76dp"
-            android:layout_marginBottom="20dp"
-            android:gravity="top|start"
-            android:padding="0dp"
-            android:shadowColor="#FF000000"
-            android:shadowDx="1"
-            android:shadowDy="1"
-            android:shadowRadius="2"
-            android:textColor="#FFFFFFFF"
-            android:textSize="24sp"
-            android:visibility="gone" />
-    </FrameLayout>
-
-    <include android:id="@+id/camera_gallery_overlay" layout="@layout/view_gallery_overlay"
-        android:layout_width="match_parent" android:layout_height="match_parent"
-        android:layout_gravity="center" android:visibility="gone" />
+        <View android:id="@+id/dashboard_bottom_space" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:importantForAccessibility="no" />
+    </LinearLayout>
+    <TextView android:id="@+id/board_exit_fullscreen" style="@style/BoardDashboardButton" android:layout_width="120dp" android:layout_height="44dp" android:layout_gravity="bottom|end" android:layout_margin="12dp" android:text="@string/board_exit_fullscreen" android:visibility="gone" />
+    <ViewStub android:id="@+id/board_launch_stub" android:layout_width="match_parent" android:layout_height="match_parent" android:layout="@layout/view_board_launch_cover" />
 </FrameLayout>

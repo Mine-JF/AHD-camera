@@ -1,0 +1,31 @@
+<resources>
+    <string name="board_album">Mediengalerie</string>
+    <string name="board_brand">Industrie-Endoskop</string>
+    <string name="board_counter_reset">Zähler nullen</string>
+    <string name="board_device">Gerätestatus</string>
+    <string name="board_device_brightness">Displayhelligkeit</string>
+    <string name="board_device_connections">Verbindungen &amp; Zubehör</string>
+    <string name="board_device_counter">Meterzähler</string>
+    <string name="board_device_gimbal">Schwenksteuerung</string>
+    <string name="board_device_language">Sprache</string>
+    <string name="board_device_media">Medien speichern</string>
+    <string name="board_device_sound">Tastentoneinstellungen</string>
+    <string name="board_device_time">Datum und Uhrzeit</string>
+    <string name="board_exit_fullscreen">Vollbild verlassen</string>
+    <string name="board_freeze">Bild einfrieren</string>
+    <string name="board_fullscreen">Vollbild</string>
+    <string name="board_gimbal">Schwenken &amp; Fokus</string>
+    <string name="board_image">Bildanpassung</string>
+    <string name="board_language_choose">Oberflächensprache wählen</string>
+    <string name="board_language_close">Aus</string>
+    <string name="board_language_count">13 Sprachen</string>
+    <string name="board_language_save">Sprache anwenden</string>
+    <string name="board_live">Live-Prüfung</string>
+    <string name="board_photo">Foto aufnehmen</string>
+    <string name="board_record">Video</string>
+    <string name="board_records">Prüfprotokoll</string>
+    <string name="board_settings">Geräteeinstellungen</string>
+    <string name="board_sticks">Zwei Touch-Joysticks</string>
+    <string name="board_time_close">Aus</string>
+    <string name="gimbal_home">Zentrieren</string>
+</resources>

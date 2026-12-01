@@ -1,0 +1,19 @@
+<resources>
+<string name="record_name">Task name</string>
+<string name="record_target">Inspection target</string>
+<string name="record_media">Linked media</string>
+<string name="record_notes">Manual observations</string>
+<string name="record_new">New task</string>
+<string name="record_edit">Edit notes</string>
+<string name="record_export">Export report</string>
+<string name="record_history">Task history</string>
+<string name="record_empty">No task yet</string>
+<string name="record_none">—</string>
+<string name="record_no_media">No linked media</string>
+<string name="record_tip">Observations are entered manually. No automatic defect detection or measurement.</string>
+<string name="record_task">Inspection task / %1$s</string>
+<string name="record_name_required">Enter a task name</string>
+<string name="record_saved">Report exported</string>
+<string name="record_failed">Could not export the report</string>
+<string name="record_save_failed">Could not save the task</string>
+</resources>

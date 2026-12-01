@@ -1,0 +1,16 @@
+<resources>
+    <string name="board_time_mode_auto">当前模式：网络自动校时</string>
+    <string name="board_time_mode_manual">当前模式：手动设置</string>
+    <string name="board_time_zone">时区：%1$s（UTC%2$s）· 24 小时制</string>
+    <string name="board_time_board_clock_hint">保存后更新主板时钟和顶部状态栏时间。</string>
+    <string name="board_time_save">保存日期与时间</string>
+    <string name="board_time_close">关闭</string>
+    <string name="board_time_decrease">减少 −</string>
+    <string name="board_time_increase">增加 +</string>
+    <string name="board_time_year">年</string>
+    <string name="board_time_month">月</string>
+    <string name="board_time_day">日</string>
+    <string name="board_time_hour">小时</string>
+    <string name="board_time_minute">分钟</string>
+    <string name="board_time_second">秒</string>
+</resources>
