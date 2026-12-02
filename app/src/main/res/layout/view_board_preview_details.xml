@@ -1,10 +1,67 @@
 <?xml version='1.0' encoding='utf-8'?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:importantForAccessibility="no">
-    <TextView android:id="@+id/dashboard_live_badge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="8dp" android:background="@drawable/board_preview_panel" android:paddingHorizontal="8dp" android:paddingVertical="4dp" android:text="@string/board_signal_off" android:textColor="#9FB0BB" android:textSize="26sp" />
-    <LinearLayout android:id="@+id/dashboard_counter_card" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="top|end" android:layout_marginTop="36dp" android:layout_marginEnd="8dp" android:minWidth="122dp" android:background="@drawable/board_preview_panel" android:orientation="vertical" android:padding="8dp">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/board_counter_title" android:textSize="24sp" android:textColor="#9FB0BB" />
-        <TextView android:id="@+id/dashboard_counter" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="44sp" android:textColor="#42BAFF" />
-        <TextView style="@style/BoardDashboardButton" android:id="@+id/dashboard_counter_reset" android:layout_width="wrap_content" android:layout_height="40dp" android:layout_gravity="end" android:paddingHorizontal="10dp" android:text="@string/board_counter_reset" />
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="no">
+
+    <TextView
+        android:id="@+id/dashboard_live_badge"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="8dp"
+        android:background="@drawable/board_preview_panel"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="4dp"
+        android:text="@string/board_signal_off"
+        android:textColor="#9FB0BB"
+        android:textSize="26sp" />
+
+    <LinearLayout
+        android:id="@+id/dashboard_counter_card"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginTop="36dp"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/board_preview_panel"
+        android:minWidth="122dp"
+        android:orientation="vertical"
+        android:padding="8dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/board_counter_title"
+            android:textColor="#9FB0BB"
+            android:textSize="24sp" />
+
+        <TextView
+            android:id="@+id/dashboard_counter"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#42BAFF"
+            android:textSize="44sp" />
+
+        <TextView
+            android:id="@+id/dashboard_counter_reset"
+            style="@style/BoardDashboardButton"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:layout_gravity="end"
+            android:paddingHorizontal="10dp"
+            android:text="@string/board_counter_reset" />
     </LinearLayout>
-    <TextView android:id="@+id/dashboard_sd_remaining" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="bottom|start" android:layout_margin="8dp" android:background="@drawable/board_preview_panel" android:paddingHorizontal="8dp" android:paddingVertical="4dp" android:text="@string/board_sd_missing" android:textColor="#B3C8D4" android:textSize="24sp" />
+
+    <TextView
+        android:id="@+id/dashboard_sd_remaining"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:layout_margin="8dp"
+        android:background="@drawable/board_preview_panel"
+        android:paddingHorizontal="8dp"
+        android:paddingVertical="4dp"
+        android:text="@string/board_sd_missing"
+        android:textColor="#B3C8D4"
+        android:textSize="24sp" />
 </FrameLayout>

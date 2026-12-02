@@ -1,9 +1,6 @@
 <resources>
-<string name="login_title">Login Settings</string><string name="login_enable">Enable</string>
-<string name="login_password">Password</string><string name="login_confirm">Confirm</string>
-<string name="login_on">On</string><string name="login_off">Off</string>
+
 <string name="login_exit">Exit</string><string name="login_save">Save</string>
-<string name="login_invalid">Enter matching passwords (4–32 characters).</string>
-<string name="login_saved">Settings saved; login verification is not enabled yet.</string>
+
 <string name="firmware_build_date">Firmware build date:</string><string name="firmware_version">Firmware version:</string>
 </resources>

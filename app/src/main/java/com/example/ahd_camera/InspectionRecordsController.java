@@ -38,8 +38,8 @@ final class InspectionRecordsController {
 
     void bind(View root) {
         this.root = root;
-        root.findViewById(R.id.record_new).setOnClickListener(v -> edit(true));
-        root.findViewById(R.id.record_edit).setOnClickListener(v -> edit(false));
+        root.findViewById(R.id.record_new).setOnClickListener(v -> createTask());
+        root.findViewById(R.id.record_edit).setOnClickListener(v -> editNotes());
         root.findViewById(R.id.record_history).setOnClickListener(v -> history());
         root.findViewById(R.id.record_export).setOnClickListener(v -> {
             JSONObject item = tasks.optJSONObject(active);
@@ -69,62 +69,168 @@ final class InspectionRecordsController {
         root.findViewById(R.id.record_history).setEnabled(tasks.length() > 0);
     }
 
-    private void edit(boolean create) {
-        JSONObject current = tasks.optJSONObject(active);
+    private void createTask() {
+        showTaskForm(true);
+    }
+
+    private void editNotes() {
+        showTaskForm(false);
+    }
+
+    private void showTaskForm(boolean create) {
+        final int index = active;
+        JSONObject current = tasks.optJSONObject(index);
         if (!create && current == null) return;
-        LinearLayout form = new LinearLayout(activity);
-        form.setOrientation(LinearLayout.VERTICAL);
-        int padding = (int) (20 * activity.getResources().getDisplayMetrics().density);
-        form.setPadding(padding, 0, padding, 0);
-        EditText name = field(R.string.record_name, true, 120);
-        EditText target = field(R.string.record_target, true, 120);
-        EditText notes = field(R.string.record_notes, false, 4000);
-        if (create) {
-            form.addView(name);
-            form.addView(target);
-        } else {
-            notes.setText(current.optString("notes"));
-        }
-        form.addView(notes);
-        AlertDialog dialog = new AlertDialog.Builder(activity).setTitle(create ? R.string.record_new : R.string.record_edit)
-                .setView(form).setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.login_save, null).create();
-        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
-            String title = name.getText().toString().trim();
-            if (create && title.isEmpty()) {
+
+        LinearLayout card = new LinearLayout(activity);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(24), dp(24), dp(24), dp(24));
+        card.setBackgroundResource(R.drawable.board_time_modal_frame);
+        // Park focus on the card so opening the modal does not select a button or show the IME.
+        card.setFocusableInTouchMode(true);
+
+        TextView title = new TextView(activity);
+        title.setText(create ? R.string.record_new : R.string.record_edit);
+        title.setTextColor(0xFFEDF5F9);
+        title.setTextSize(24);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        card.addView(title);
+
+        EditText name = create ? addTaskField(card, R.string.record_name, true, 120, 18) : null;
+        EditText target = create ? addTaskField(card, R.string.record_target, true, 120, 12) : null;
+        EditText notes = addTaskField(card, R.string.record_notes, false, 4000, create ? 12 : 20);
+        if (!create) notes.setText(current.optString("notes"));
+
+        TextView save = noteAction(card, R.string.login_save, 16);
+        TextView close = noteAction(card, create ? android.R.string.cancel : R.string.board_time_close, 6);
+        View[] controls = create ? new View[]{name, target, notes, save, close}
+                : new View[]{notes, save, close};
+        android.app.Dialog dialog = new android.app.Dialog(activity);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        android.widget.ScrollView scroll = new android.widget.ScrollView(activity);
+        scroll.addView(card);
+        dialog.setContentView(scroll);
+        save.setOnClickListener(v -> {
+            if (!create) {
+                if (saveTask(index, null, null, notes)) dialog.dismiss();
+                return;
+            }
+            String taskName = name.getText().toString().trim();
+            if (taskName.isEmpty()) {
                 name.setError(activity.getString(R.string.record_name_required));
                 name.requestFocus();
                 return;
             }
-            try {
-                JSONArray next = new JSONArray(tasks.toString());
-                int index = create ? next.length() : active;
-                JSONObject item = create ? new JSONObject() : next.getJSONObject(index);
-                if (create) {
-                    item.put("id", String.format(Locale.ROOT, "PIPE-%03d", index + 1));
-                    item.put("name", title);
-                    item.put("target", target.getText().toString().trim());
-                }
-                item.put("notes", notes.getText().toString().trim());
-                next.put(index, item);
-                if (!prefs.edit().putString("tasks", next.toString()).putInt("active", index).commit()) {
-                    toast(R.string.record_save_failed);
-                    return;
-                }
+            if (saveTask(tasks.length(), taskName, target.getText().toString().trim(), notes)) dialog.dismiss();
+        });
+        close.setOnClickListener(v -> dialog.dismiss());
+        dialog.setOnKeyListener((d, key, event) -> {
+            View focused = dialog.getCurrentFocus();
+            switch (key) {
+                case android.view.KeyEvent.KEYCODE_BUTTON_10:
+                case android.view.KeyEvent.KEYCODE_BUTTON_11:
+                case android.view.KeyEvent.KEYCODE_BUTTON_12:
+                case android.view.KeyEvent.KEYCODE_BUTTON_13:
+                    if (event.getAction() == android.view.KeyEvent.ACTION_DOWN) {
+                        int direction = (key == android.view.KeyEvent.KEYCODE_BUTTON_10
+                                || key == android.view.KeyEvent.KEYCODE_BUTTON_12) ? -1 : 1;
+                        int position = -1;
+                        for (int i = 0; i < controls.length; i++) {
+                            if (controls[i] == focused) { position = i; break; }
+                        }
+                        int next = position < 0 ? 0
+                                : Math.max(0, Math.min(controls.length - 1, position + direction));
+                        controls[next].requestFocus();
+                    }
+                    return true;
+                case android.view.KeyEvent.KEYCODE_BUTTON_7:
+                    if (event.getAction() == android.view.KeyEvent.ACTION_UP && !event.isCanceled()) {
+                        if (focused == save || focused == close) focused.performClick();
+                        else if (focused instanceof EditText) {
+                            android.view.inputmethod.InputMethodManager ime =
+                                    activity.getSystemService(android.view.inputmethod.InputMethodManager.class);
+                            if (ime != null) ime.showSoftInput(focused, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT);
+                        }
+                    }
+                    return true;
+                case android.view.KeyEvent.KEYCODE_BUTTON_Z:
+                case android.view.KeyEvent.KEYCODE_ESCAPE:
+                    if (event.getAction() == android.view.KeyEvent.ACTION_UP && !event.isCanceled()) dialog.dismiss();
+                    return true;
+                default: return false;
+            }
+        });
+        android.view.Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawableResource(android.R.color.transparent);
+            window.setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN
+                    | android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        }
+        card.requestFocus();
+        dialog.show();
+        if (window != null) {
+            window.setLayout(Math.min(dp(468), (int) (activity.getResources().getDisplayMetrics().widthPixels * 0.88f)), -2);
+        }
+    }
+
+    private TextView noteAction(LinearLayout card, int label, int topMargin) {
+        TextView button = new TextView(activity);
+        button.setText(label);
+        button.setTextColor(0xFFEDF5F9);
+        button.setTextSize(18);
+        button.setGravity(android.view.Gravity.CENTER);
+        button.setPadding(dp(16), 0, dp(16), 0);
+        button.setFocusableInTouchMode(true);
+        button.setBackgroundResource(R.drawable.board_device_tile);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-2, dp(48));
+        params.topMargin = dp(topMargin);
+        card.addView(button, params);
+        return button;
+    }
+
+    private int dp(int value) {
+        return Math.round(value * activity.getResources().getDisplayMetrics().density);
+    }
+
+    private boolean saveTask(int index, String name, String target, EditText notes) {
+        try {
+            JSONArray next = new JSONArray(tasks.toString());
+            JSONObject item = name == null ? next.getJSONObject(index) : new JSONObject();
+            if (name != null) {
+                item.put("id", String.format(Locale.ROOT, "PIPE-%03d", index + 1));
+                item.put("name", name);
+                item.put("target", target);
+            }
+            item.put("notes", notes.getText().toString().trim());
+            next.put(index, item);
+            if (prefs.edit().putString("tasks", next.toString()).putInt("active", index).commit()) {
                 tasks = next;
                 active = index;
                 refresh();
-                dialog.dismiss();
-            } catch (JSONException error) { toast(R.string.record_save_failed); }
-        }));
-        dialog.show();
+                return true;
+            }
+        } catch (JSONException error) { /* Report the same save failure below. */ }
+        toast(R.string.record_save_failed);
+        return false;
     }
 
-    private EditText field(int hint, boolean singleLine, int max) {
+    private EditText addTaskField(LinearLayout card, int hint, boolean singleLine, int max, int topMargin) {
         EditText field = new EditText(activity);
         field.setHint(hint);
         field.setSingleLine(singleLine);
-        if (!singleLine) field.setMinLines(3);
+        if (!singleLine) {
+            field.setInputType(android.text.InputType.TYPE_CLASS_TEXT
+                    | android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE);
+            field.setGravity(android.view.Gravity.TOP | android.view.Gravity.START);
+        }
+        field.setTextColor(0xFFEDF5F9);
+        field.setHintTextColor(0xFF9FB0BB);
+        field.setTextSize(18);
+        field.setBackgroundResource(R.drawable.board_time_field);
+        field.setPadding(dp(12), dp(10), dp(12), dp(10));
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, dp(singleLine ? 52 : 112));
+        params.topMargin = dp(topMargin);
+        card.addView(field, params);
         field.setFilters(new android.text.InputFilter[]{new android.text.InputFilter.LengthFilter(max)});
         return field;
     }

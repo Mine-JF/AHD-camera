@@ -1,26 +1,146 @@
 <?xml version='1.0' encoding='utf-8'?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="@drawable/board_sticks_panel">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:padding="16dp" android:orientation="vertical">
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/image_adjust_parameters" android:textColor="#EDF5F9" android:textSize="56sp" android:textStyle="bold" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp">
-            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/image_adjust_light" android:textColor="#EDF5F9" android:textSize="46sp" />
-            <TextView android:id="@+id/image_value_light" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#42BAFF" android:textSize="46sp" />
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/board_sticks_panel"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/image_adjust_parameters"
+            android:textColor="#EDF5F9"
+            android:textSize="56sp"
+            android:textStyle="bold" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/image_adjust_light"
+                android:textColor="#EDF5F9"
+                android:textSize="46sp" />
+
+            <TextView
+                android:id="@+id/image_value_light"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#42BAFF"
+                android:textSize="46sp" />
         </LinearLayout>
-        <SeekBar android:id="@+id/image_adjust_light" android:layout_width="match_parent" android:layout_height="44dp" android:max="10" android:contentDescription="@string/image_adjust_light" android:thumbTint="#EDF5F9" android:progressTint="#42BAFF" android:focusable="true" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp">
-            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/image_adjust_brightness" android:textColor="#EDF5F9" android:textSize="46sp" />
-            <TextView android:id="@+id/image_value_brightness" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#42BAFF" android:textSize="46sp" />
+
+        <SeekBar
+            android:id="@+id/image_adjust_light"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:contentDescription="@string/image_adjust_light"
+            android:focusable="true"
+            android:max="10"
+            android:progressTint="#42BAFF"
+            android:thumbTint="#EDF5F9" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/image_adjust_brightness"
+                android:textColor="#EDF5F9"
+                android:textSize="46sp" />
+
+            <TextView
+                android:id="@+id/image_value_brightness"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#42BAFF"
+                android:textSize="46sp" />
         </LinearLayout>
-        <SeekBar android:id="@+id/image_adjust_brightness" android:layout_width="match_parent" android:layout_height="44dp" android:max="100" android:contentDescription="@string/image_adjust_brightness" android:thumbTint="#EDF5F9" android:progressTint="#42BAFF" android:focusable="true" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp">
-            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/image_adjust_contrast" android:textColor="#EDF5F9" android:textSize="46sp" />
-            <TextView android:id="@+id/image_value_contrast" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#42BAFF" android:textSize="46sp" />
+
+        <SeekBar
+            android:id="@+id/image_adjust_brightness"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:contentDescription="@string/image_adjust_brightness"
+            android:focusable="true"
+            android:max="100"
+            android:progressTint="#42BAFF"
+            android:thumbTint="#EDF5F9" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/image_adjust_contrast"
+                android:textColor="#EDF5F9"
+                android:textSize="46sp" />
+
+            <TextView
+                android:id="@+id/image_value_contrast"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#42BAFF"
+                android:textSize="46sp" />
         </LinearLayout>
-        <SeekBar android:id="@+id/image_adjust_contrast" android:layout_width="match_parent" android:layout_height="44dp" android:max="100" android:contentDescription="@string/image_adjust_contrast" android:thumbTint="#EDF5F9" android:progressTint="#42BAFF" android:focusable="true" />
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp">
-            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/image_adjust_exposure" android:textColor="#EDF5F9" android:textSize="46sp" />
-            <TextView android:id="@+id/image_value_exposure" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#42BAFF" android:textSize="46sp" />
+
+        <SeekBar
+            android:id="@+id/image_adjust_contrast"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:contentDescription="@string/image_adjust_contrast"
+            android:focusable="true"
+            android:max="100"
+            android:progressTint="#42BAFF"
+            android:thumbTint="#EDF5F9" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/image_adjust_exposure"
+                android:textColor="#EDF5F9"
+                android:textSize="46sp" />
+
+            <TextView
+                android:id="@+id/image_value_exposure"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#42BAFF"
+                android:textSize="46sp" />
         </LinearLayout>
-        <SeekBar android:id="@+id/image_adjust_exposure" android:layout_width="match_parent" android:layout_height="44dp" android:max="40" android:contentDescription="@string/image_adjust_exposure" android:thumbTint="#EDF5F9" android:progressTint="#42BAFF" android:focusable="true" />
+
+        <SeekBar
+            android:id="@+id/image_adjust_exposure"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:contentDescription="@string/image_adjust_exposure"
+            android:focusable="true"
+            android:max="40"
+            android:progressTint="#42BAFF"
+            android:thumbTint="#EDF5F9" />
     </LinearLayout>
 </ScrollView>

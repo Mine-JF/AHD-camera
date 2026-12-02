@@ -14,7 +14,6 @@ import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 
-import com.example.Settings.Settings;
 
 /** Keeps the LAN connection alive while board activities are recreated or switched. */
 public final class BoardRemoteApplication extends Application
@@ -56,14 +55,6 @@ public final class BoardRemoteApplication extends Application
         }
         if (activity instanceof Camera_view) {
             ((Camera_view) activity).handleRemoteCommand(command);
-        } else if (activity instanceof com.example.ahd_camera.media.GalleryActivity) {
-            ((com.example.ahd_camera.media.GalleryActivity) activity).handleRemoteCommand(command);
-        } else if (activity instanceof Settings) {
-            if ("MENU".equals(command)) {
-                activity.finish();
-            } else {
-                ((Settings) activity).handleRemoteCommand(command);
-            }
         } else if (activity != null) {
             dispatchOtherScreenCommand(activity, command);
         } else {

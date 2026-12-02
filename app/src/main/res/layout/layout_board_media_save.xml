@@ -1,30 +1,189 @@
 <?xml version='1.0' encoding='utf-8'?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
-    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:focusable="false" android:layout_weight="1">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="18dp">
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/board_device_media" android:textColor="#EDF5F9" android:textSize="44sp" android:textStyle="bold" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/media_save_photos" android:textColor="#42BAFF" android:textSize="24sp" />
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/media_save_photo" android:textColor="#EDF5F9" android:textSize="24sp" />
-                <Button android:id="@+id/media_photo_choice" style="@style/BoardTimeButton" android:layout_width="0dp" android:background="@drawable/board_language_select_bg" android:drawableEnd="@drawable/ic_board_language_chevron" android:paddingHorizontal="10dp" android:layout_height="wrap_content" android:minHeight="56dp" android:paddingTop="10dp" android:paddingBottom="10dp" android:includeFontPadding="true" android:layout_weight="1.25" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:focusable="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/board_device_media"
+                android:textColor="#EDF5F9"
+                android:textSize="44sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/media_save_photos"
+                android:textColor="#42BAFF"
+                android:textSize="24sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/media_save_photo"
+                    android:textColor="#EDF5F9"
+                    android:textSize="24sp" />
+
+                <Button
+                    android:id="@+id/media_photo_choice"
+                    style="@style/BoardTimeButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.25"
+                    android:background="@drawable/board_language_select_bg"
+                    android:drawableEnd="@drawable/ic_board_language_chevron"
+                    android:includeFontPadding="true"
+                    android:minHeight="56dp"
+                    android:paddingHorizontal="10dp"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp" />
             </LinearLayout>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/media_save_photo_path" android:textColor="#B3C8D4" android:textSize="24sp" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/media_save_videos" android:textColor="#42BAFF" android:textSize="24sp" />
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/media_save_codec" android:textColor="#EDF5F9" android:textSize="24sp" />
-                <Button android:id="@+id/media_codec_choice" style="@style/BoardTimeButton" android:layout_width="0dp" android:background="@drawable/board_language_select_bg" android:drawableEnd="@drawable/ic_board_language_chevron" android:paddingHorizontal="10dp" android:layout_height="wrap_content" android:minHeight="56dp" android:paddingTop="10dp" android:paddingBottom="10dp" android:includeFontPadding="true" android:layout_weight="1.25" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/media_save_photo_path"
+                android:textColor="#B3C8D4"
+                android:textSize="24sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/media_save_videos"
+                android:textColor="#42BAFF"
+                android:textSize="24sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/media_save_codec"
+                    android:textColor="#EDF5F9"
+                    android:textSize="24sp" />
+
+                <Button
+                    android:id="@+id/media_codec_choice"
+                    style="@style/BoardTimeButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.25"
+                    android:background="@drawable/board_language_select_bg"
+                    android:drawableEnd="@drawable/ic_board_language_chevron"
+                    android:includeFontPadding="true"
+                    android:minHeight="56dp"
+                    android:paddingHorizontal="10dp"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp" />
             </LinearLayout>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/media_save_segment" android:textColor="#EDF5F9" android:textSize="24sp" />
-                <Button android:id="@+id/media_segment_choice" style="@style/BoardTimeButton" android:layout_width="0dp" android:background="@drawable/board_language_select_bg" android:drawableEnd="@drawable/ic_board_language_chevron" android:paddingHorizontal="10dp" android:layout_height="wrap_content" android:minHeight="56dp" android:paddingTop="10dp" android:paddingBottom="10dp" android:includeFontPadding="true" android:layout_weight="1.25" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/media_save_segment"
+                    android:textColor="#EDF5F9"
+                    android:textSize="24sp" />
+
+                <Button
+                    android:id="@+id/media_segment_choice"
+                    style="@style/BoardTimeButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1.25"
+                    android:background="@drawable/board_language_select_bg"
+                    android:drawableEnd="@drawable/ic_board_language_chevron"
+                    android:includeFontPadding="true"
+                    android:minHeight="56dp"
+                    android:paddingHorizontal="10dp"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp" />
             </LinearLayout>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/media_save_video_path" android:textColor="#B3C8D4" android:textSize="24sp" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="@string/media_save_segment_hint" android:textColor="#B3C8D4" android:textSize="24sp" />
-            <TextView android:id="@+id/media_codec_hint" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/media_save_no_hevc" android:textColor="#9FB0BB" android:textSize="24sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/media_save_video_path"
+                android:textColor="#B3C8D4"
+                android:textSize="24sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="@string/media_save_segment_hint"
+                android:textColor="#B3C8D4"
+                android:textSize="24sp" />
+
+            <TextView
+                android:id="@+id/media_codec_hint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="@string/media_save_no_hevc"
+                android:textColor="#9FB0BB"
+                android:textSize="24sp" />
         </LinearLayout>
     </ScrollView>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="end|center_vertical" android:background="@drawable/board_sticks_panel" android:paddingHorizontal="14dp" android:paddingVertical="6dp">
-        <Button android:id="@+id/media_save_apply" style="@style/BoardTimeButton" android:layout_width="wrap_content" android:layout_marginTop="0dp" android:paddingHorizontal="12dp" android:text="@string/login_save" android:minWidth="76dp" />
-        <Button android:id="@+id/media_save_close" style="@style/BoardTimeButton" android:layout_width="wrap_content" android:paddingHorizontal="12dp" android:text="@string/board_time_close" android:minWidth="76dp" android:layout_marginTop="0dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/board_sticks_panel"
+        android:gravity="end|center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="6dp">
+
+        <Button
+            android:id="@+id/media_save_apply"
+            style="@style/BoardTimeButton"
+            android:layout_width="wrap_content"
+            android:layout_marginTop="0dp"
+            android:minWidth="76dp"
+            android:paddingHorizontal="12dp"
+            android:text="@string/login_save" />
+
+        <Button
+            android:id="@+id/media_save_close"
+            style="@style/BoardTimeButton"
+            android:layout_width="wrap_content"
+            android:layout_marginTop="0dp"
+            android:minWidth="76dp"
+            android:paddingHorizontal="12dp"
+            android:text="@string/board_time_close" />
     </LinearLayout>
 </LinearLayout>

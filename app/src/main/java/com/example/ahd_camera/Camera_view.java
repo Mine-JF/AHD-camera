@@ -11,7 +11,6 @@ import com.example.ahd_camera.device.MicrophoneController;
 import com.example.ahd_camera.device.MotorController;
 import com.example.ahd_camera.device.RemoteMotorSafetyController;
 import com.example.ahd_camera.input.HardwareKeySourceFilter;
-import com.example.ahd_camera.media.GalleryActivity;
 import com.example.ahd_camera.media.PhotoCaptureController;
 import com.example.ahd_camera.media.VideoRecorderController;
 import com.example.ahd_camera.remote.BoardRemoteApplication;
@@ -119,6 +118,7 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
     private volatile boolean lightEnabled;
     // VCM 没有位置反馈；该值仅表示当前页面已成功发送的 PWM 档位。
     private int focusLevel;
+    private int physicalPanCommand, physicalTiltCommand;
     private boolean gimbalPage;
     private boolean imagePage;
     private int illuminationLevel;
@@ -136,6 +136,11 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
         @Override public void run() {
             if (activeDashboardDirection == null) return;
             if (!remoteMotorEnabled || !gimbalPage || remoteMenuOpen || galleryOpen || !hasWindowFocus()) {
+                stopDashboardControls();
+                return;
+            }
+            if (dashboardDirectionKeyTarget == activeDashboardDirection
+                    && android.os.SystemClock.uptimeMillis() >= dashboardDirectionKeyDeadline) {
                 stopDashboardControls();
                 return;
             }
@@ -384,6 +389,8 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
         stopContinuousFocusAdjustment();
         distanceCounterController.stop();
         focusLevel = 0;
+        physicalPanCommand = physicalTiltCommand = 0;
+        refreshPhysicalStickFeedback();
         backKeyDown = false;
         backKeyLongPressHandled = false;
         if (distanceReceiverRegistered) {
@@ -494,6 +501,8 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
                 stopContinuousFocusAdjustment();
                 remoteMotorSafety.stopAllAndClose();
                 focusLevel = 0;
+                physicalPanCommand = physicalTiltCommand = 0;
+                refreshPhysicalStickFeedback();
                 break;
             default: android.util.Log.w(TAG, "Unknown remote command: " + command);
         }
@@ -692,25 +701,217 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
         runOnUiThread(() -> statusText.setVisibility(View.GONE));
     }
 
+    private static final int[] DASHBOARD_NAV_IDS = {R.id.board_live, R.id.board_gimbal,
+            R.id.board_image, R.id.board_album, R.id.board_records, R.id.board_settings, R.id.board_device};
+    private boolean dashboardOkDown;
+
+    private int dashboardNavIndex(View focused) {
+        if (focused == null) return -1;
+        for (int i = 0; i < DASHBOARD_NAV_IDS.length; i++) {
+            if (focused.getId() == DASHBOARD_NAV_IDS[i]) return i;
+        }
+        return -1;
+    }
+
+    private void focusDashboardNav(View item) {
+        dashboardContentNavigation = false;
+        item.setFocusableInTouchMode(true);
+        item.requestFocus();
+    }
+
+    @Override
+    public boolean dispatchTouchEvent(android.view.MotionEvent event) {
+        if (event.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) {
+            View focused = getCurrentFocus();
+            dashboardContentNavigation = false;
+            for (View item : dashboardKeyFocusViews) item.setFocusableInTouchMode(false);
+            dashboardKeyFocusViews.clear();
+            if (dashboardNavIndex(focused) >= 0 || (focused != null
+                    && !(focused instanceof android.widget.EditText)
+                    && dashboardContentRoot() != null
+                    && dashboardContentRoot().findFocus() == focused)) focused.clearFocus();
+            for (int id : DASHBOARD_NAV_IDS) {
+                View item = findViewById(id);
+                if (item != null) item.setFocusableInTouchMode(false);
+            }
+        }
+        return super.dispatchTouchEvent(event);
+    }
+
+    private boolean returnFocusToDashboardNav() {
+        if (!findViewById(R.id.dashboard_nav).isShown() || settingsOverlay.isSubpageOpen()
+                || (galleryOpen && galleryOverlay.hasOpenMediaOrDatePicker())) return false;
+        for (int id : DASHBOARD_NAV_IDS) {
+            View item = findViewById(id);
+            if (item.isSelected()) {
+                focusDashboardNav(item);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean dashboardContentNavigation;
+    private View dashboardDirectionKeyTarget;
+    private long dashboardDirectionKeyDeadline;
+
+    private android.view.ViewGroup dashboardContentRoot() {
+        int id = remoteMenuOpen ? R.id.camera_settings_overlay
+                : galleryOpen ? R.id.camera_gallery_overlay
+                : inspectionRecordsPage ? R.id.dashboard_records
+                : deviceStatusPage ? (deviceStatusDetails == 0
+                        ? R.id.dashboard_device_status : R.id.dashboard_device_detail)
+                : R.id.dashboard_camera_area;
+        return findViewById(id);
+    }
+
+    private void prepareDashboardFocus(View view) {
+        if (view == null || !view.isShown() || !view.isEnabled()
+                || view == hardwareKeyboardEditor) return;
+        if ((view.isClickable() && view.hasOnClickListeners()) || view instanceof android.widget.SeekBar
+                || view instanceof android.widget.EditText) {
+            if (!view.isFocusableInTouchMode() && !(view instanceof android.widget.EditText)) {
+                view.setFocusableInTouchMode(true);
+                dashboardKeyFocusViews.add(view);
+            }
+        }
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) prepareDashboardFocus(group.getChildAt(i));
+        }
+    }
+
+    private final java.util.Set<View> dashboardKeyFocusViews =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+
+    private boolean handleDashboardNavigationKey(KeyEvent event) {
+        int key = event.getKeyCode();
+        boolean down = event.getAction() == KeyEvent.ACTION_DOWN;
+        boolean ok = key == KeyEvent.KEYCODE_BUTTON_7 || key == KeyEvent.KEYCODE_DPAD_CENTER;
+        if (ok && dashboardOkDown && !down) {
+            dashboardOkDown = false;
+            if (dashboardDirectionKeyTarget != null && activeDashboardDirection == dashboardDirectionKeyTarget) {
+                stopDashboardControls();
+            }
+            dashboardDirectionKeyTarget = null;
+            return true;
+        }
+        View nav = findViewById(R.id.dashboard_nav);
+        if (!nav.isShown() || settingsOverlay.isSubpageOpen()
+                || (galleryOpen && galleryOverlay.hasOpenMediaOrDatePicker())) return false;
+
+        View focused = getCurrentFocus();
+        int index = dashboardNavIndex(focused);
+        int direction;
+        switch (key) {
+            case KeyEvent.KEYCODE_BUTTON_10: case KeyEvent.KEYCODE_DPAD_UP: direction = View.FOCUS_UP; break;
+            case KeyEvent.KEYCODE_BUTTON_11: case KeyEvent.KEYCODE_DPAD_DOWN: direction = View.FOCUS_DOWN; break;
+            case KeyEvent.KEYCODE_BUTTON_12: case KeyEvent.KEYCODE_DPAD_LEFT: direction = View.FOCUS_LEFT; break;
+            case KeyEvent.KEYCODE_BUTTON_13: case KeyEvent.KEYCODE_DPAD_RIGHT: direction = View.FOCUS_RIGHT; break;
+            default: direction = 0;
+        }
+
+        if (ok && index >= 0 && !dashboardContentNavigation) {
+            if (down) {
+                dashboardOkDown = true;
+                focused.performClick();
+                dashboardContentNavigation = true;
+            }
+            return true;
+        }
+
+        android.view.ViewGroup root = dashboardContentRoot();
+        // Ignore focus retained in an old or hidden page.
+        View contentFocus = root == null ? null : root.findFocus();
+        if (contentFocus == hardwareKeyboardEditor || (contentFocus != null && !contentFocus.isShown())) {
+            contentFocus = null;
+        }
+        if (ok && contentFocus != null && contentFocus.isEnabled() && contentFocus.isClickable()
+                && !(contentFocus instanceof android.widget.EditText) && !galleryOpen) {
+            if (down) {
+                dashboardOkDown = true;
+                if (isGimbalDirectionButton(contentFocus.getId())) {
+                    dashboardDirectionKeyTarget = contentFocus;
+                    dashboardDirectionKeyDeadline = android.os.SystemClock.uptimeMillis() + 1000;
+                }
+                contentFocus.performClick();
+            }
+            return true;
+        }
+        if (direction == 0) return false;
+        if (contentFocus == null && !dashboardContentNavigation && direction != View.FOCUS_RIGHT) {
+            if (down && (direction == View.FOCUS_UP || direction == View.FOCUS_DOWN)) {
+                if (index < 0) returnFocusToDashboardNav();
+                else {
+                    int step = direction == View.FOCUS_UP ? -1 : 1;
+                    focusDashboardNav(findViewById(DASHBOARD_NAV_IDS[Math.floorMod(index + step, DASHBOARD_NAV_IDS.length)]));
+                }
+            }
+            return true;
+        }
+        if (!down || root == null || !root.isShown()) return true;
+
+        dashboardContentNavigation = true;
+        if (contentFocus instanceof android.widget.SeekBar
+                && (direction == View.FOCUS_LEFT || direction == View.FOCUS_RIGHT)) {
+            android.widget.SeekBar bar = (android.widget.SeekBar) contentFocus;
+            bar.onKeyDown(direction == View.FOCUS_LEFT ? KeyEvent.KEYCODE_DPAD_LEFT
+                    : KeyEvent.KEYCODE_DPAD_RIGHT, event);
+            return true;
+        }
+        prepareDashboardFocus(root);
+        int searchDirection = contentFocus == null ? View.FOCUS_FORWARD : direction;
+        View next = android.view.FocusFinder.getInstance().findNextFocus(root, contentFocus, searchDirection);
+        if (next != null && next != hardwareKeyboardEditor && next != contentFocus
+                && next.requestFocus()) return true;
+        // Let the album scroll to cards that are outside the visible RecyclerView area.
+        return !galleryOpen || !galleryOverlay.isMediaCardFocused();
+    }
+
     private void bindBoardDashboard() {
         findViewById(R.id.board_live).setSelected(true);
         bindGimbalControls();
+        refreshPhysicalStickFeedback();
         bindImageAdjustment();
-        findViewById(R.id.board_gimbal).setOnClickListener(v -> selectGimbalPage(true));
-        findViewById(R.id.board_live).setOnClickListener(v -> selectGimbalPage(false));
-        findViewById(R.id.board_settings).setOnClickListener(v -> openSettings());
-        findViewById(R.id.board_album).setOnClickListener(v -> openGalleryOverlay());
+        findViewById(R.id.board_gimbal).setOnClickListener(v -> {
+            dashboardContentNavigation = true;
+            selectGimbalPage(true);
+        });
+        findViewById(R.id.board_live).setOnClickListener(v -> {
+            dashboardContentNavigation = true;
+            selectGimbalPage(false);
+        });
+        findViewById(R.id.board_settings).setOnClickListener(v -> {
+            dashboardContentNavigation = true;
+            openSettings();
+        });
+        findViewById(R.id.board_album).setOnClickListener(v -> {
+            dashboardContentNavigation = true;
+            openGalleryOverlay();
+        });
         findViewById(R.id.board_photo).setOnClickListener(v -> capturePhoto());
         findViewById(R.id.dashboard_counter_reset).setOnClickListener(v -> handleRemoteCommand("RESET_DISTANCE"));
         findViewById(R.id.board_record).setOnClickListener(v -> toggleVideoRecording());
-        findViewById(R.id.board_records).setOnClickListener(v -> openInspectionRecords());
-        findViewById(R.id.board_device).setOnClickListener(v -> openDeviceStatus());
+        findViewById(R.id.board_records).setOnClickListener(v -> {
+            dashboardContentNavigation = true;
+            openInspectionRecords();
+        });
+        findViewById(R.id.board_device).setOnClickListener(v -> {
+            dashboardContentNavigation = true;
+            openDeviceStatus();
+        });
         findViewById(R.id.device_status_connections).setOnClickListener(v -> toggleDeviceDetails(1));
         findViewById(R.id.device_status_firmware).setOnClickListener(v -> toggleDeviceDetails(2));
         findViewById(R.id.board_fullscreen).setOnClickListener(v -> setDashboardFullscreen(true));
         findViewById(R.id.board_exit_fullscreen).setOnClickListener(v -> setDashboardFullscreen(false));
-        findViewById(R.id.board_image).setOnClickListener(v -> openImageAdjustment());
-        findViewById(R.id.board_image_shortcut).setOnClickListener(v -> openImageAdjustment());
+        findViewById(R.id.board_image).setOnClickListener(v -> {
+            dashboardContentNavigation = true;
+            openImageAdjustment();
+        });
+        findViewById(R.id.board_image_shortcut).setOnClickListener(v -> {
+            dashboardContentNavigation = true;
+            openImageAdjustment();
+        });
         findViewById(R.id.board_freeze).setOnClickListener(v -> showStatus(getString(R.string.board_pending)));
     }
 
@@ -793,8 +994,6 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
             setDeviceValue(labels[i], i == 3 ? getString(R.string.image_adjust_ev, (values[i] - 20) / 10f)
                     : getString(R.string.image_adjust_percent, i == 0 ? values[i] * 10 : values[i]));
         }
-        findViewById(R.id.image_preset_standard).setSelected(imageBrightness == 50 && imageContrast == 50 && digitalExposure == 20);
-        findViewById(R.id.image_preset_detail).setSelected(imageBrightness == 55 && imageContrast == 68 && digitalExposure == 22);
     }
 
     private void openInspectionRecords() {
@@ -1007,17 +1206,30 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
         bindGimbalFocus(R.id.gimbal_far, KeyEvent.KEYCODE_BUTTON_C, 1);
     }
 
+    private boolean isGimbalDirectionButton(int id) {
+        return id == R.id.gimbal_up || id == R.id.gimbal_down
+                || id == R.id.gimbal_left || id == R.id.gimbal_right;
+    }
+
+    private void startDashboardDirection(View view, int command) {
+        if (!remoteMotorEnabled || !gimbalPage || remoteMenuOpen || galleryOpen || !hasWindowFocus()) return;
+        stopDashboardControls();
+        activeDashboardDirection = view;
+        dashboardDirectionCommand = command;
+        view.setPressed(true);
+        remoteMotorSafety.start(command);
+        mainHandler.postDelayed(dashboardDirectionLease, 200L);
+    }
+
     private void bindGimbalDirection(int id, int command) {
-        findViewById(id).setOnTouchListener((view, event) -> {
+        View button = findViewById(id);
+        button.setOnClickListener(v -> {
+            if (dashboardDirectionKeyTarget == v) startDashboardDirection(v, command);
+        });
+        button.setOnTouchListener((view, event) -> {
             switch (event.getActionMasked()) {
                 case android.view.MotionEvent.ACTION_DOWN:
-                    if (!remoteMotorEnabled || !gimbalPage || remoteMenuOpen || galleryOpen || !hasWindowFocus()) return true;
-                    stopDashboardControls();
-                    activeDashboardDirection = view;
-                    dashboardDirectionCommand = command;
-                    view.setPressed(true);
-                    remoteMotorSafety.start(command);
-                    mainHandler.postDelayed(dashboardDirectionLease, 200L);
+                    startDashboardDirection(view, command);
                     return true;
                 case android.view.MotionEvent.ACTION_MOVE:
                     if (activeDashboardDirection == view && !touchInside(view, event)) stopDashboardControls();
@@ -1101,7 +1313,11 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
     }
 
     private void openGalleryOverlay() {
-        if (galleryOpen && !remoteMenuOpen) return;
+        openGalleryOverlay(false);
+    }
+
+    private void openGalleryOverlay(boolean videos) {
+        if (galleryOpen && !remoteMenuOpen && !videos) return;
         if (remoteMenuOpen) closeSettings();
         stopDashboardControls();
         if (!StorageUtils.hasMountedRemovableStorage(this)) {
@@ -1112,7 +1328,7 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
         remoteMotorSafety.stopAllAndClose();
         galleryOpen = true;
         updateDashboardPageVisibility();
-        galleryOverlay.show();
+        galleryOverlay.show(videos);
         ((BoardRemoteApplication) getApplication()).setCameraSettingsOverlayVisible(this, true);
     }
 
@@ -1160,7 +1376,7 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
         mediaSettingsOverStorage = false;
         remoteMenuOpen = false;
         updateDashboardPageVisibility();
-        if (returnToStorage) {
+        if (returnToStorage && dashboardContentNavigation) {
             View mediaButton = findViewById(galleryOpen ? R.id.gallery_media_settings : R.id.device_detail_media);
             mediaButton.setFocusableInTouchMode(true);
             mediaButton.requestFocus();
@@ -1199,16 +1415,34 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
             }
             if (boardKeySound != null) boardKeySound.playKey();
         }
+        if (handleDashboardNavigationKey(event)) return true;
+        int backKey = event.getKeyCode();
+        boolean directBack = backKey == KeyEvent.KEYCODE_ESCAPE || backKey == KeyEvent.KEYCODE_BACK
+                || (backKey == KeyEvent.KEYCODE_BUTTON_Z && (galleryOpen || remoteMenuOpen));
+        if (directBack && findViewById(R.id.dashboard_nav).isShown()
+                && !settingsOverlay.isSubpageOpen()
+                && (!galleryOpen || !galleryOverlay.hasOpenMediaOrDatePicker())) {
+            if (event.getAction() == KeyEvent.ACTION_DOWN) returnFocusToDashboardNav();
+            return true;
+        }
         if (galleryOpen && !remoteMenuOpen) {
             if (galleryOkHandler.handle(event)) return true;
+            if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER) {
+                if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) galleryOverlay.handleCommand("OK");
+                return true;
+            }
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
                 String galleryCommand = null;
                 switch (event.getKeyCode()) {
+                    case KeyEvent.KEYCODE_DPAD_UP:
                     case KeyEvent.KEYCODE_BUTTON_10: galleryCommand = "UP_DOWN"; break;
+                    case KeyEvent.KEYCODE_DPAD_DOWN:
                     case KeyEvent.KEYCODE_BUTTON_11: galleryCommand = "DOWN_DOWN"; break;
+                    case KeyEvent.KEYCODE_DPAD_LEFT:
                     case KeyEvent.KEYCODE_BUTTON_12: galleryCommand = "LEFT_DOWN"; break;
+                    case KeyEvent.KEYCODE_DPAD_RIGHT:
                     case KeyEvent.KEYCODE_BUTTON_13: galleryCommand = "RIGHT_DOWN"; break;
-                    case KeyEvent.KEYCODE_BUTTON_2: galleryCommand = "OK"; break;
+                    case KeyEvent.KEYCODE_BUTTON_2: galleryOverlay.show(true); return true;
                     case KeyEvent.KEYCODE_BUTTON_1:
                     case KeyEvent.KEYCODE_BUTTON_3: galleryCommand = "HOME"; break;
                     case KeyEvent.KEYCODE_BUTTON_Z:
@@ -1230,12 +1464,17 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
             if (event.getAction() == KeyEvent.ACTION_DOWN) {
                 String menuCommand = null;
                 switch (event.getKeyCode()) {
+                    case KeyEvent.KEYCODE_DPAD_CENTER:
                     case KeyEvent.KEYCODE_BUTTON_7: menuCommand = "OK"; break;
                     case KeyEvent.KEYCODE_BUTTON_Z:
                     case KeyEvent.KEYCODE_ESCAPE: menuCommand = "BACK"; break;
+                    case KeyEvent.KEYCODE_DPAD_UP:
                     case KeyEvent.KEYCODE_BUTTON_10: menuCommand = "UP_DOWN"; break;
+                    case KeyEvent.KEYCODE_DPAD_DOWN:
                     case KeyEvent.KEYCODE_BUTTON_11: menuCommand = "DOWN_DOWN"; break;
+                    case KeyEvent.KEYCODE_DPAD_LEFT:
                     case KeyEvent.KEYCODE_BUTTON_12: menuCommand = "LEFT_DOWN"; break;
+                    case KeyEvent.KEYCODE_DPAD_RIGHT:
                     case KeyEvent.KEYCODE_BUTTON_13: menuCommand = "RIGHT_DOWN"; break;
                     default: break;
                 }
@@ -1298,9 +1537,11 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
             if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
                 android.util.Log.i(TAG, "motor key down: command=" + moveCommand);
                 motorController.move(moveCommand);
+                updatePhysicalDirection(moveCommand, true);
             } else if (event.getAction() == KeyEvent.ACTION_UP) {
                 android.util.Log.i(TAG, "motor key up: command=" + moveCommand);
                 motorController.stopForMove(moveCommand);
+                updatePhysicalDirection(moveCommand, false);
             }
             return true;
         }
@@ -1312,12 +1553,7 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
                     return true;
                 case KeyEvent.KEYCODE_BUTTON_2:
                     android.util.Log.d(TAG, "dispatchKeyEvent: open video playback");
-                    if (StorageUtils.hasMountedRemovableStorage(this)) {
-                        startActivity(new Intent(this, GalleryActivity.class)
-                                .putExtra(GalleryActivity.EXTRA_VIDEO_PLAYBACK, true));
-                    } else {
-                        showStatus(getString(R.string.storage_insert_usb));
-                    }
+                    openGalleryOverlay(true);
                     return true;
                 case KeyEvent.KEYCODE_BUTTON_5:
                     android.util.Log.d(TAG, "dispatchKeyEvent: capture photo");
@@ -1410,6 +1646,7 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
         int command = MotorController.COMMAND_FOCUS_UP;
         if (motorController.moveFocusAtLevel(command, nextLevel)) {
             focusLevel = nextLevel;
+            refreshPhysicalStickFeedback();
             android.util.Log.i(TAG, "changeFocusLevel: command=" + command + ", level=" + focusLevel);
             return true;
         } else {
@@ -1434,9 +1671,7 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
             backKeyDown = false;
             backKeyLongPressHandled = false;
             if (!longPressHandled) {
-                // Camera_view is the launcher/home page. Do not let a hardware BACK key
-                // finish it and expose the Android launcher; only its long-press action is used here.
-                android.util.Log.d(TAG, "BACK short press: ignored on preview home page");
+                if (!event.isCanceled()) returnFocusToDashboardNav();
             } else {
                 android.util.Log.d(TAG, "BACK released after long press: keep microphone state");
                 hudController.refresh();
@@ -1444,6 +1679,37 @@ public class Camera_view extends AppCompatActivity implements CameraStatusCallba
             return true;
         }
         return true;
+    }
+
+    private void updatePhysicalDirection(int command, boolean pressed) {
+        boolean tilt = command == MotorController.COMMAND_UP || command == MotorController.COMMAND_DOWN;
+        if (tilt) {
+            if (pressed || physicalTiltCommand == command) physicalTiltCommand = pressed ? command : 0;
+        } else {
+            if (pressed || physicalPanCommand == command) physicalPanCommand = pressed ? command : 0;
+        }
+        refreshPhysicalStickFeedback();
+    }
+
+    private String stickDirectionLabel(int command) {
+        switch (command) {
+            case MotorController.COMMAND_UP: return getString(R.string.stick_up);
+            case MotorController.COMMAND_DOWN: return getString(R.string.stick_down);
+            case MotorController.COMMAND_LEFT: return getString(R.string.stick_left);
+            case MotorController.COMMAND_RIGHT: return getString(R.string.stick_right);
+            default: return "";
+        }
+    }
+
+    private void refreshPhysicalStickFeedback() {
+        String pan = stickDirectionLabel(physicalPanCommand);
+        String tilt = stickDirectionLabel(physicalTiltCommand);
+        String direction = pan.isEmpty() ? tilt : tilt.isEmpty() ? pan : pan + " / " + tilt;
+        setDeviceValue(R.id.stick_direction_feedback, direction.isEmpty() ? getString(R.string.stick_idle)
+                : getString(R.string.stick_direction, direction));
+        setDeviceValue(R.id.stick_focus_feedback, focusLevel == 0 ? getString(R.string.stick_focus_unknown)
+                : getString(R.string.stick_focus, focusLevel, VCM_MAX_LEVEL,
+                        Math.round(100f * focusLevel / VCM_MAX_LEVEL)));
     }
 
     private int commandForDirectionKey(int keyCode) {

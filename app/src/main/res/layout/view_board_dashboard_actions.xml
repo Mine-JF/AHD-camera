@@ -1,8 +1,53 @@
 <?xml version='1.0' encoding='utf-8'?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:padding="4dp">
-    <TextView android:id="@+id/board_photo" style="@style/BoardDashboardButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginHorizontal="2dp" android:layout_weight="1" android:background="@drawable/board_photo_primary" android:text="@string/board_photo" />
-    <TextView android:id="@+id/board_record" style="@style/BoardDashboardButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginHorizontal="2dp" android:layout_weight="1" android:text="@string/board_record" />
-    <TextView android:id="@+id/board_freeze" style="@style/BoardDashboardButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginHorizontal="2dp" android:layout_weight="1" android:text="@string/board_freeze" />
-    <TextView android:id="@+id/board_fullscreen" style="@style/BoardDashboardButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginHorizontal="2dp" android:layout_weight="1" android:text="@string/board_fullscreen" />
-    <TextView android:id="@+id/board_image_shortcut" style="@style/BoardDashboardButton" android:layout_width="0dp" android:layout_height="match_parent" android:layout_marginHorizontal="2dp" android:layout_weight="1" android:text="@string/board_image" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:padding="4dp">
+
+    <TextView
+        android:id="@+id/board_photo"
+        style="@style/BoardDashboardButton"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginHorizontal="2dp"
+        android:layout_weight="1"
+        android:background="@drawable/board_dashboard_button"
+        android:text="@string/board_photo" />
+
+    <TextView
+        android:id="@+id/board_record"
+        style="@style/BoardDashboardButton"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginHorizontal="2dp"
+        android:layout_weight="1"
+        android:text="@string/board_record" />
+
+    <TextView
+        android:id="@+id/board_freeze"
+        style="@style/BoardDashboardButton"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginHorizontal="2dp"
+        android:layout_weight="1"
+        android:text="@string/board_freeze" />
+
+    <TextView
+        android:id="@+id/board_fullscreen"
+        style="@style/BoardDashboardButton"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginHorizontal="2dp"
+        android:layout_weight="1"
+        android:text="@string/board_fullscreen" />
+
+    <TextView
+        android:id="@+id/board_image_shortcut"
+        style="@style/BoardDashboardButton"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginHorizontal="2dp"
+        android:layout_weight="1"
+        android:text="@string/board_image" />
 </LinearLayout>

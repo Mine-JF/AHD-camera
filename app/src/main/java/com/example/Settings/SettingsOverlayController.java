@@ -83,11 +83,12 @@ public final class SettingsOverlayController {
             View tile = overlay.findViewById(TILES[i]);
             final int page = PAGES[i];
             tile.setOnClickListener(v -> {
+                boolean byKey = v.isFocused();
                 selectedTile = v;
                 if (content.getVisibility() == View.VISIBLE) return;
                 content.setVisibility(View.VISIBLE);
                 showPage(page);
-                enterContent();
+                if (byKey) enterContent();
             });
         }
     }
@@ -196,6 +197,10 @@ public final class SettingsOverlayController {
         }
     }
 
+    public boolean isSubpageOpen() {
+        return isVisible() && content.getVisibility() == View.VISIBLE;
+    }
+
     public boolean isVisible() {
         return overlay.getVisibility() == View.VISIBLE;
     }
@@ -210,7 +215,6 @@ public final class SettingsOverlayController {
         menu.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
         ((ViewGroup) menu).setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
         content.setVisibility(View.GONE);
-        menu.post(() -> selectedTile.requestFocus());
     }
 
     public void showMediaSaveOverCurrentPage(Runnable close) {
@@ -220,7 +224,6 @@ public final class SettingsOverlayController {
         ((View) content.getParent()).setBackground(null);
         content.setVisibility(View.VISIBLE);
         showPage(9);
-        enterContent();
     }
 
     public void hide() {
@@ -240,8 +243,6 @@ public final class SettingsOverlayController {
                 && ((CountSettingsController) controller).handleRemoteCommand(command)) return;
         if (controller instanceof TimeSettingsController
                 && ((TimeSettingsController) controller).handleRemoteCommand(command)) return;
-        if (controller instanceof StorageSettingsController
-                && ((StorageSettingsController) controller).handleRemoteCommand(command)) return;
         if (closeStandaloneMedia != null && ("BACK".equals(command) || "BACK_LONG".equals(command)
                 || "HOME".equals(command))) {
             closeStandaloneMedia.run();
@@ -249,6 +250,7 @@ public final class SettingsOverlayController {
         }
         if ("BACK".equals(command) || "BACK_LONG".equals(command)) {
             if (content.getVisibility() == View.VISIBLE) {
+                boolean contentHadFocus = content.hasFocus();
                 if (controller != null) controller.onHide();
                 controller = null;
                 content.removeAllViews();
@@ -256,7 +258,7 @@ public final class SettingsOverlayController {
                 menu.setVisibility(View.VISIBLE);
                 menu.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
                 ((ViewGroup) menu).setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
-                selectedTile.requestFocus();
+                if (contentHadFocus) selectedTile.requestFocus();
             } else {
                 hide();
             }
@@ -297,6 +299,7 @@ public final class SettingsOverlayController {
             }
             return;
         }
+        if (!inContent) { enterContent(); return; }
         if (focused instanceof SeekBar && (direction == View.FOCUS_LEFT
                 || direction == View.FOCUS_RIGHT)) {
             SeekBar bar = (SeekBar) focused;
@@ -311,8 +314,18 @@ public final class SettingsOverlayController {
     }
 
     private void showPage(int position) {
+        final int layout;
+        switch (position) {
+            case 0: layout = R.layout.layout_board_language; break;
+            case 1: layout = R.layout.layout_time; break;
+            case 2: layout = R.layout.layout_board_counter; break;
+            case 5: layout = R.layout.layout_board_key_sound; break;
+            case 7: layout = R.layout.layout_factory_reset; break;
+            case 9: layout = R.layout.layout_board_media_save; break;
+            default: throw new IllegalArgumentException("Unknown dashboard settings page: " + position);
+        }
         activePage = position;
-        boolean floatingPage = position == 0 || position == 1 || position == 2 || position == 5 || position == 9;
+        boolean floatingPage = position != 7;
         menu.setVisibility(floatingPage && closeStandaloneMedia == null ? View.VISIBLE : View.GONE);
         menu.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         ((ViewGroup) menu).setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
@@ -320,10 +333,6 @@ public final class SettingsOverlayController {
         content.setClickable(floatingPage);
         if (controller != null) controller.onHide();
         content.removeAllViews();
-        int[] layouts = {R.layout.layout_board_language, R.layout.layout_time,
-                R.layout.layout_board_counter, R.layout.layout_sdcard, R.layout.layout_display,
-                R.layout.layout_board_key_sound, R.layout.layout_system_info,
-                R.layout.layout_factory_reset, R.layout.layout_login, R.layout.layout_board_media_save};
         LayoutInflater inflater = LayoutInflater.from(activity);
         FrameLayout pageHost = content;
         if (floatingPage) {
@@ -331,21 +340,17 @@ public final class SettingsOverlayController {
             content.addView(modal);
             pageHost = modal.findViewById(R.id.board_time_modal_body);
         }
-        View page = inflater.inflate(layouts[position], pageHost, false);
+        View page = inflater.inflate(layout, pageHost, false);
         pageHost.addView(page);
         switch (position) {
             case 0: controller = new BoardLanguageSettingsController(() -> handleCommand("BACK")); break;
             case 1: controller = new TimeSettingsController(() -> handleCommand("BACK")); break;
             case 2: controller = new CountSettingsController(() -> handleCommand("BACK")); break;
-            case 3: controller = new StorageSettingsController(activity); break;
-            case 4: controller = new DisplaySettingsController(); break;
             case 5: controller = new BoardKeySoundSettingsController(keySound, () -> handleCommand("BACK")); break;
-            case 6: controller = new SystemInfoSettingsController(activity); break;
             case 9: controller = new MediaSaveSettingsController(() -> handleCommand("BACK")); break;
-            case 8: controller = new LoginSettingsController(() -> handleCommand("BACK")); break;
             case 7: controller = new FactoryResetSettingsController(activity,
                     () -> handleCommand("BACK")); break;
-            default: controller = new NoOpSettingsController();
+            default: throw new IllegalArgumentException("Unknown dashboard settings page: " + position);
         }
         controller.bind(page);
         if (position == 2) page.findViewById(R.id.count_reset_board).setOnClickListener(v -> resetDistance.run());

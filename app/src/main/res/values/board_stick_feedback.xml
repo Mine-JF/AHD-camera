@@ -1,0 +1,11 @@
+<resources>
+    <string name="stick_direction">Direction: %1$s</string>
+    <string name="stick_idle">Direction: idle</string>
+    <string name="stick_up">Up</string>
+    <string name="stick_down">Down</string>
+    <string name="stick_left">Left</string>
+    <string name="stick_right">Right</string>
+    <string name="stick_focus">Focus level: %1$d/%2$d · %3$d%%</string>
+    <string name="stick_focus_unknown">Focus level: —</string>
+    <string name="stick_no_feedback">Angles and zoom have no live feedback.</string>
+</resources>

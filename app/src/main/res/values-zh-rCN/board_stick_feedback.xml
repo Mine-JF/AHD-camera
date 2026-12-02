@@ -1,0 +1,11 @@
+<resources>
+    <string name="stick_direction">云台方向：%1$s</string>
+    <string name="stick_idle">云台方向：未操作</string>
+    <string name="stick_up">上</string>
+    <string name="stick_down">下</string>
+    <string name="stick_left">左</string>
+    <string name="stick_right">右</string>
+    <string name="stick_focus">调焦档位：%1$d/%2$d · %3$d%%</string>
+    <string name="stick_focus_unknown">调焦档位：—</string>
+    <string name="stick_no_feedback">方位角、俯仰角与倍率暂无实时反馈。</string>
+</resources>

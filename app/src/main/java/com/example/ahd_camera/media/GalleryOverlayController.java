@@ -54,8 +54,8 @@ public final class GalleryOverlayController {
         list.setLayoutManager(new GridLayoutManager(activity, 3));
         list.setAdapter(adapter);
         root.findViewById(R.id.gallery_media_settings).setOnClickListener(v -> mediaSettings.run());
-        root.findViewById(R.id.gallery_tab_photos).setOnClickListener(v -> selectTab(false));
-        root.findViewById(R.id.gallery_tab_videos).setOnClickListener(v -> selectTab(true));
+        root.findViewById(R.id.gallery_tab_photos).setOnClickListener(v -> chooseTab(false));
+        root.findViewById(R.id.gallery_tab_videos).setOnClickListener(v -> chooseTab(true));
         root.findViewById(R.id.gallery_date_start).setOnClickListener(v -> chooseDate(true));
         root.findViewById(R.id.gallery_date_end).setOnClickListener(v -> chooseDate(false));
         root.findViewById(R.id.gallery_search).setOnClickListener(v -> load());
@@ -81,15 +81,32 @@ public final class GalleryOverlayController {
         });
     }
 
+    public boolean hasOpenMediaOrDatePicker() {
+        return media.getVisibility() == View.VISIBLE || (datePopup != null && datePopup.isShowing());
+    }
+
+    public boolean isMediaCardFocused() {
+        View focused = root.findFocus();
+        return focused != null && list.findContainingItemView(focused) != null;
+    }
+
     public boolean isVisible() { return root.getVisibility() == View.VISIBLE; }
 
-    public void show() {
+    public void show(boolean videoTab) {
         root.setVisibility(View.VISIBLE);
         showBrowser();
-        selectTab(videos);
-        View tab = root.findViewById(videos ? R.id.gallery_tab_videos : R.id.gallery_tab_photos);
-        tab.setFocusableInTouchMode(true);
-        tab.requestFocus();
+        selectTab(videoTab);
+        updateTabHighlight(false, videoTab);
+    }
+
+    private void chooseTab(boolean videoTab) {
+        selectTab(videoTab);
+        updateTabHighlight(true, videoTab);
+    }
+
+    private void updateTabHighlight(boolean userSelected, boolean videoTab) {
+        root.findViewById(R.id.gallery_tab_photos).setActivated(userSelected && !videoTab);
+        root.findViewById(R.id.gallery_tab_videos).setActivated(userSelected && videoTab);
     }
 
     private void selectTab(boolean videoTab) {
@@ -348,10 +365,8 @@ public final class GalleryOverlayController {
         }
         if ("OK".equals(command)) {
             View focused = root.findFocus();
-            if (focused != null && !(focused instanceof android.widget.EditText) && focused.isClickable()
-                    && list.findContainingItemView(focused) == null) { focused.performClick(); return; }
-            int position = adapter.getSelectedPosition();
-            if (position >= 0 && position < adapter.getItemCount()) open(adapter.getItem(position));
+            if (focused != null && focused.isEnabled() && focused.isClickable()
+                    && !(focused instanceof android.widget.EditText)) focused.performClick();
             return;
         }
         int delta;

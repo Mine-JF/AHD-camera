@@ -1,18 +1,110 @@
 <?xml version='1.0' encoding='utf-8'?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
-    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:fillViewport="true" android:focusable="false" android:layout_weight="1">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingHorizontal="26dp" android:paddingVertical="32dp">
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/board_language_title" android:textColor="#EDF5F9" android:textSize="48sp" android:textStyle="bold" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="18dp" android:text="@string/board_language_choose" android:textColor="#EDF5F9" android:textSize="34sp" />
-            <Button android:id="@+id/board_language_select" style="@style/BoardTimeButton" android:layout_width="match_parent" android:layout_marginTop="12dp" android:layout_height="wrap_content" android:textSize="40sp" android:layout_marginHorizontal="0dp" android:background="@drawable/board_language_select_bg" android:drawableEnd="@drawable/ic_board_language_chevron" android:gravity="start|center_vertical" android:paddingHorizontal="12dp" android:minHeight="64dp" android:paddingTop="10dp" android:paddingBottom="10dp" android:includeFontPadding="true" />
-            <ScrollView android:id="@+id/board_language_dropdown" android:layout_width="match_parent" android:layout_height="168dp" android:background="#0F171E" android:focusable="false" android:nestedScrollingEnabled="true" android:visibility="gone">
-                <LinearLayout android:id="@+id/board_language_options" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true"
+        android:focusable="false">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="26dp"
+            android:paddingVertical="32dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/board_language_title"
+                android:textColor="#EDF5F9"
+                android:textSize="48sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="@string/board_language_choose"
+                android:textColor="#EDF5F9"
+                android:textSize="34sp" />
+
+            <Button
+                android:id="@+id/board_language_select"
+                style="@style/BoardTimeButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="0dp"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/board_language_select_bg"
+                android:drawableEnd="@drawable/ic_board_language_chevron"
+                android:gravity="start|center_vertical"
+                android:includeFontPadding="true"
+                android:minHeight="64dp"
+                android:paddingHorizontal="12dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp"
+                android:textSize="40sp" />
+
+            <ScrollView
+                android:id="@+id/board_language_dropdown"
+                android:layout_width="match_parent"
+                android:layout_height="168dp"
+                android:background="#0F171E"
+                android:focusable="false"
+                android:nestedScrollingEnabled="true"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/board_language_options"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
             </ScrollView>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:textSize="32sp" android:text="@string/board_language_count" android:textColor="#9FB0BB" />
-            <Button android:id="@+id/board_language_save" style="@style/BoardTimeButton" android:background="@drawable/board_device_tile" android:layout_marginHorizontal="0dp" android:layout_width="wrap_content" android:layout_marginTop="28dp" android:paddingHorizontal="16dp" android:text="@string/board_language_save" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="@string/board_language_count"
+                android:textColor="#9FB0BB"
+                android:textSize="32sp" />
+
+            <Button
+                android:id="@+id/board_language_save"
+                style="@style/BoardTimeButton"
+                android:layout_width="wrap_content"
+                android:layout_marginHorizontal="0dp"
+                android:layout_marginTop="28dp"
+                android:background="@drawable/board_device_tile"
+                android:paddingHorizontal="16dp"
+                android:text="@string/board_language_save" />
         </LinearLayout>
     </ScrollView>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="end|center_vertical" android:background="@drawable/board_sticks_panel" android:paddingHorizontal="14dp" android:paddingVertical="6dp">
-        <Button android:id="@+id/board_language_close" style="@style/BoardTimeButton" android:background="@drawable/board_device_tile" android:layout_marginHorizontal="0dp" android:layout_width="wrap_content" android:paddingHorizontal="12dp" android:text="@string/board_language_close" android:minWidth="76dp" android:layout_marginTop="0dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/board_sticks_panel"
+        android:gravity="end|center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="6dp">
+
+        <Button
+            android:id="@+id/board_language_close"
+            style="@style/BoardTimeButton"
+            android:layout_width="wrap_content"
+            android:layout_marginHorizontal="0dp"
+            android:layout_marginTop="0dp"
+            android:background="@drawable/board_device_tile"
+            android:minWidth="76dp"
+            android:paddingHorizontal="12dp"
+            android:text="@string/board_language_close" />
     </LinearLayout>
 </LinearLayout>

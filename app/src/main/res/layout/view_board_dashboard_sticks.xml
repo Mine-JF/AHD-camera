@@ -1,15 +1,106 @@
 <?xml version='1.0' encoding='utf-8'?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:background="@drawable/board_sticks_panel">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="10dp">
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/board_sticks" android:textColor="#EDF5F9" android:textSize="32sp" android:textStyle="bold" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/board_stick_direction_title" android:textColor="#42BAFF" android:textSize="26sp" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="@string/board_stick_angles" android:textColor="#9FB0BB" android:textSize="22sp" />
-        <ImageView android:layout_width="match_parent" android:layout_height="66dp" android:layout_weight="1" android:layout_marginTop="2dp" android:src="@drawable/board_stick_direction" android:scaleType="fitCenter" android:importantForAccessibility="no" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="@string/board_stick_hold" android:textColor="#9FB0BB" android:textSize="22sp" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/board_focus" android:textColor="#42BAFF" android:textSize="26sp" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="@string/board_stick_focus_status" android:textColor="#9FB0BB" android:textSize="22sp" />
-        <ImageView android:layout_width="match_parent" android:layout_height="66dp" android:layout_weight="1" android:layout_marginTop="2dp" android:src="@drawable/board_stick_focus" android:scaleType="fitCenter" android:importantForAccessibility="no" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="@string/board_stick_focus_help" android:textColor="#9FB0BB" android:textSize="22sp" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/board_placeholder" android:textColor="#9FB0BB" android:textSize="22sp" />
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/board_sticks_panel"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="10dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/board_sticks"
+            android:textColor="#EDF5F9"
+            android:textSize="32sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/board_stick_direction_title"
+            android:textColor="#42BAFF"
+            android:textSize="26sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:text="@string/board_stick_angles"
+            android:textColor="#9FB0BB"
+            android:textSize="22sp" />
+
+        <TextView
+            android:id="@+id/stick_direction_feedback"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:text="@string/stick_idle"
+            android:textColor="#42BAFF"
+            android:textSize="20sp" />
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="66dp"
+            android:layout_marginTop="2dp"
+            android:layout_weight="1"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:src="@drawable/board_stick_direction" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:text="@string/board_stick_hold"
+            android:textColor="#9FB0BB"
+            android:textSize="22sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/board_focus"
+            android:textColor="#42BAFF"
+            android:textSize="26sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:id="@+id/stick_focus_feedback"
+            android:text="@string/board_stick_focus_status"
+            android:textColor="#9FB0BB"
+            android:textSize="22sp" />
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="66dp"
+            android:layout_marginTop="2dp"
+            android:layout_weight="1"
+            android:importantForAccessibility="no"
+            android:scaleType="fitCenter"
+            android:src="@drawable/board_stick_focus" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:text="@string/board_stick_focus_help"
+            android:textColor="#9FB0BB"
+            android:textSize="22sp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/stick_no_feedback"
+            android:textColor="#9FB0BB"
+            android:textSize="22sp" />
     </LinearLayout>
 </ScrollView>
